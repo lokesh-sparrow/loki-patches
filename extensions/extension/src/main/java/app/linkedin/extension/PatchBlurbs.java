@@ -77,6 +77,8 @@ final class PatchBlurbs {
                 return "Removes ads from the app.";
             case "Hide after-call screen":
                 return "Stops the screen that pops up after a call.";
+            case "Call recording (Truecaller)":
+                return "Records every call and keeps a playable history in the menu.";
             case "Anonymous search":
                 return "Search numbers without leaving a trace.";
             case "GmsCore support (Truecaller)":

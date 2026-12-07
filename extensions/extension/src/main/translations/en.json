@@ -193,5 +193,14 @@
   "Not now": "Not now",
   "Don't remind me": "Don't remind me",
   "microG RE battery reminder": "microG RE battery reminder",
-  "Reminds you when Android limits microG RE in the background. Notifications and Google sign-in go through microG RE, so they can arrive late or fail while it is limited.": "Reminds you when Android limits microG RE in the background. Notifications and Google sign-in go through microG RE, so they can arrive late or fail while it is limited."
+  "Reminds you when Android limits microG RE in the background. Notifications and Google sign-in go through microG RE, so they can arrive late or fail while it is limited.": "Reminds you when Android limits microG RE in the background. Notifications and Google sign-in go through microG RE, so they can arrive late or fail while it is limited.",
+  "Calls": "Calls",
+  "Caller ID": "Caller ID",
+  "Unchanged - the popup still shows who is calling": "Unchanged - the popup still shows who is calling",
+  "Record calls": "Record calls",
+  "Records incoming and outgoing calls automatically and names each file after the caller. Android 10+ may capture only your side unless the phone allows call audio capture; the other side is clearest on speaker.": "Records incoming and outgoing calls automatically and names each file after the caller. Android 10+ may capture only your side unless the phone allows call audio capture; the other side is clearest on speaker.",
+  "Recordings": "Recordings",
+  "Allow microphone access": "Allow microphone access",
+  "Required for call recording. Android asks once.": "Required for call recording. Android asks once.",
+  "No recordings yet": "No recordings yet"
 }

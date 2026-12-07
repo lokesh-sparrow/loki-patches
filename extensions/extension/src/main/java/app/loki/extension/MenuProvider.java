@@ -35,6 +35,8 @@ public final class MenuProvider extends ContentProvider {
         LokiLog.recordCrashes();
         LokiSwitches.installAmoled(getContext());
         LokiSwitches.installMaterialYou(getContext());
+        // Truecaller only: watches the call state and records when the Call recording patch is in this install.
+        CallRecorder.install(getContext());
         // A provider is created while the app is still in the background, and Android drops or throttles
         // dynamic shortcuts pushed from a background app: setDynamicShortcuts() returns without error and
         // nothing is stored. Republish a few seconds later, by which time the launcher activity is on screen.

@@ -8,6 +8,7 @@
     "⬇️": "downloads",
     "🧹": "clutter",
     "📵": "call screens",
+    "🎙️": "call recording",
     "👯": "clone",
     "🔑": "Google sign-in",
     "🎞️": "codecs",
@@ -40,9 +41,9 @@
       "category": "Calls & messaging",
       "file": "APKM",
       "menu": "Profile menu · Settings",
-      "highlights": "💎 📵 🔑",
+      "highlights": "💎 📵 🎙️ 🔑",
       "featured": 3,
-      "blurb": "Premium features, no after-call screen"
+      "blurb": "Premium features, call recording, no after-call screen"
     },
     "com.cv.docscanner": {
       "name": "Doc Scanner",

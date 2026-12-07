@@ -61,6 +61,7 @@ public final class MenuInfo {
             rows.add(new String[]{"Enable premium features (Truecaller)", flag(flags, "app.loki.menu.premium")});
             rows.add(new String[]{"Hide ads (Truecaller)", flag(flags, "app.loki.menu.hideads")});
             rows.add(new String[]{"Hide after-call screen", flag(flags, "app.loki.menu.aftercall")});
+            rows.add(new String[]{"Call recording (Truecaller)", flag(flags, "app.loki.menu.callrec")});
             rows.add(new String[]{"Anonymous profile viewing", flag(flags, "app.loki.menu.anonview")});
             rows.add(new String[]{"Anonymous search", flag(flags, "app.loki.menu.anonsearch")});
             rows.add(new String[]{"GmsCore support (Truecaller)", flag(flags, "app.loki.menu.gmscore")});

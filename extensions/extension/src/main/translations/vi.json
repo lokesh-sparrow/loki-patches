@@ -143,5 +143,14 @@
   "Real black instead of dark grey in dark mode. AMOLED screens switch black pixels off, which saves battery. Restart LinkedIn to apply.": "Đen thật thay vì xám đậm ở chế độ tối. Màn hình AMOLED tắt các điểm ảnh đen nên tiết kiệm pin. Khởi động lại LinkedIn để áp dụng.",
   "Don't remind me": "Không nhắc lại",
   "microG RE battery reminder": "Nhắc nhở pin cho microG RE",
-  "Reminds you when Android limits microG RE in the background. Notifications and Google sign-in go through microG RE, so they can arrive late or fail while it is limited.": "Nhắc bạn khi Android giới hạn microG RE chạy nền. Thông báo và đăng nhập Google đi qua microG RE, nên có thể đến trễ hoặc thất bại khi nó bị giới hạn."
+  "Reminds you when Android limits microG RE in the background. Notifications and Google sign-in go through microG RE, so they can arrive late or fail while it is limited.": "Nhắc bạn khi Android giới hạn microG RE chạy nền. Thông báo và đăng nhập Google đi qua microG RE, nên có thể đến trễ hoặc thất bại khi nó bị giới hạn.",
+  "Calls": "Cuộc gọi",
+  "Caller ID": "Nhận diện người gọi",
+  "Unchanged - the popup still shows who is calling": "Không đổi - cửa sổ nhỏ vẫn hiện người đang gọi",
+  "Record calls": "Ghi âm cuộc gọi",
+  "Records incoming and outgoing calls automatically and names each file after the caller. Android 10+ may capture only your side unless the phone allows call audio capture; the other side is clearest on speaker.": "Tự động ghi âm cuộc gọi đến và đi, đặt tên tệp theo người gọi. Android 10 trở lên có thể chỉ ghi được phía bạn nếu điện thoại không cho ghi âm cuộc gọi; bật loa ngoài để nghe rõ hơn.",
+  "Recordings": "Bản ghi âm",
+  "Allow microphone access": "Cho phép truy cập micro",
+  "Required for call recording. Android asks once.": "Cần thiết để ghi âm cuộc gọi. Android chỉ hỏi một lần.",
+  "No recordings yet": "Chưa có bản ghi âm nào"
 }

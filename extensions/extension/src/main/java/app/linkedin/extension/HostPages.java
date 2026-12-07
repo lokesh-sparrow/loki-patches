@@ -5,8 +5,10 @@
 
 package app.linkedin.extension;
 
+import android.app.Activity;
 import android.content.Context;
 
+import app.loki.extension.CallRecorder;
 import app.loki.extension.LokiSwitches;
 import app.loki.extension.MenuInfo;
 import app.loki.extension.SplitwiseFeatures;
@@ -37,7 +39,9 @@ final class HostPages {
 
         if (on(context, "app.loki.menu.premium")) pages.add(premium(splitwise, truecaller, docScanner, tasker));
         if (splitwise && on(context, "app.loki.menu.amoled")) pages.add(appearance(context));
-        if (truecaller && on(context, "app.loki.menu.aftercall")) pages.add(calls(context));
+        if (truecaller && (on(context, "app.loki.menu.aftercall") || on(context, "app.loki.menu.callrec"))) {
+            pages.add(calls(context));
+        }
         if (photos && on(context, "app.loki.menu.pixelspoof")) pages.add(backup(context));
         if (mx && (on(context, "app.loki.menu.license") || on(context, "app.loki.menu.codec"))) {
             pages.add(player(context));
@@ -278,18 +282,44 @@ final class HostPages {
 
     private static SettingsActivity.Page calls(Context context) {
         SettingsActivity.Page page = new SettingsActivity.Page("Calls", IconDrawable.PHONE);
-        page.toggle("Hide after-call screen", "Skips the screen Truecaller shows when a call ends, for contacts "
-                + "and unknown numbers. Off: Truecaller decides, as usual.", new SettingsActivity.Toggle() {
-            public boolean get() {
-                return LokiSwitches.get(context, "hide_after_call");
-            }
+        if (MenuInfo.on(context, "app.loki.menu.aftercall")) {
+            page.toggle("Hide after-call screen", "Skips the screen Truecaller shows when a call ends, for contacts "
+                    + "and unknown numbers. Off: Truecaller decides, as usual.", new SettingsActivity.Toggle() {
+                public boolean get() {
+                    return LokiSwitches.get(context, "hide_after_call");
+                }
 
-            public void set(boolean on) {
-                LokiSwitches.set(context, "hide_after_call", on);
+                public void set(boolean on) {
+                    LokiSwitches.set(context, "hide_after_call", on);
+                }
+            });
+        }
+        if (MenuInfo.on(context, "app.loki.menu.callrec")) {
+            page.toggle("Record calls", "Records incoming and outgoing calls automatically and names each file "
+                    + "after the caller. Android 10+ may capture only your side unless the phone allows call audio "
+                    + "capture; the other side is clearest on speaker.", new SettingsActivity.Toggle() {
+                public boolean get() {
+                    return CallRecorder.enabled(context);
+                }
+
+                public void set(boolean on) {
+                    CallRecorder.setEnabled(context, on);
+                    if (on) askForMicrophone(context);
+                }
+            });
+            page.shown("Recordings", () -> CallRecorder.summary(context),
+                    () -> CallRecorder.showRecordings(context), SettingsActivity.YES);
+            if (!CallRecorder.hasPermission(context)) {
+                page.act("Allow microphone access", "Required for call recording. Android asks once.",
+                        () -> askForMicrophone(context));
             }
-        });
+        }
         page.info("Caller ID", () -> "Unchanged - the popup still shows who is calling");
         return page;
+    }
+
+    private static void askForMicrophone(Context context) {
+        if (context instanceof Activity) CallRecorder.requestPermissions((Activity) context);
     }
 
     /** Truecaller's profile switches, shown at the top of Privacy (as LinkedIn's anonymous viewing is). */

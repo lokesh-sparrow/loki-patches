@@ -70,6 +70,8 @@ final class PatchSwitches {
                 return "AMOLED black";
             case "Hide after-call screen":
                 return "Hide after-call screen";
+            case "Call recording (Truecaller)":
+                return "Record calls";
             case "Anonymous profile viewing":
                 return "Anonymous profile viewing";
             case "Anonymous search":
