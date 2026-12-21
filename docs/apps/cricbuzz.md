@@ -19,10 +19,9 @@
 
 ### Patch it
 
-Download the **APK** of Cricbuzz (APKMirror or APKPure) and patch it with Morphe Manager. Tick **Hide ads
-(Cricbuzz)** and, to stop the ad and analytics SDKs from ever starting, also tick **Remove ads and trackers**.
-Both patches know about each other: the universal one skips its manifest work on Cricbuzz because the cache patch
-already covers the ads.
+Download the **APK** of Cricbuzz (APKMirror or APKPure) and patch it with Morphe Manager. Keep **Hide ads
+(Cricbuzz)** selected. **Remove ads and trackers** is also selected by default, but skips Cricbuzz because it has
+its own ad removal patch.
 
 ### Check the ads are gone
 

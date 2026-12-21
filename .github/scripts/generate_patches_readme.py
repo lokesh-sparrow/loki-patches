@@ -157,7 +157,9 @@ def main(argv):
         parts += ["### Featured", "", f"<table>\n<tr>\n{cards}\n</tr>\n</table>", ""]
     parts += ["### All apps", "", f"<sub>{legend}</sub>", "", index, ""]
     if generic:
-        parts += ["### For any app", "", "Off by default; tick them in Manager for any app.", "",
+        defaults = ", ".join(f"**{p['name']}**" for p in sorted(generic.values(), key=lambda p: p["name"].lower())
+                             if p["default"])
+        parts += ["### For any app", "", f"Selected by default: {defaults or 'none'}. You can change the selection in Manager.", "",
                   patch_table(generic.values()), ""]
     text = readme.read_text(encoding="utf-8")
     text = replace_block(text, "APPS", "\n".join(parts), readme)

@@ -23,8 +23,8 @@ import org.w3c.dom.Element
  * for every row leaves the cache empty; both lookups then return an empty answer, with no fallback elsewhere.
  *
  * The method is found by its shape (one AdPageEntity plus three maps in, one BaseAdItem out), not by its name, so a
- * renamed method in a later release still matches. The ad SDKs themselves are stopped by "Remove ads and trackers",
- * which this app is registered for, so no SDK ever starts either.
+ * renamed method in a later release still matches. "Remove ads and trackers" skips Cricbuzz because this app has
+ * its own ad removal patch.
  */
 private val adPageConverter = Fingerprint(
     definingClass = "Lcom/cricbuzz/android/data/repository/ads/AdsRepositoryImpl;",
