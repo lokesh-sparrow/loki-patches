@@ -31,7 +31,7 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import org.w3c.dom.Element
 
 /** Vendor id GmsCore uses where the app would otherwise name "com.google". */
-private const val GMS_CORE_VENDOR = "app.revanced"
+private const val GMS_CORE_VENDOR = "app.morphe"
 
 private const val GMS_CORE_PACKAGE = "$GMS_CORE_VENDOR.android.gms"
 
