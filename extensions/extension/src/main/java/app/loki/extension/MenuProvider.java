@@ -59,8 +59,11 @@ public final class MenuProvider extends ContentProvider {
                     .setLongLabel(MenuInfo.BRAND)
                     .setIcon(brandIcon())
                     .setIntent(open)
+                    .setRank(99) // after the app's own
                     .build();
-            boolean pushed = shortcuts.setDynamicShortcuts(Collections.singletonList(shortcut));
+            // Added next to the app's own shortcuts, never instead of them (#36). Android refuses with an exception when
+            // the app already uses every place; its shortcuts then stay as they are.
+            boolean pushed = shortcuts.addDynamicShortcuts(Collections.singletonList(shortcut));
             android.util.Log.i("Loki", "shortcut: pushed=" + pushed
                     + " stored=" + shortcuts.getDynamicShortcuts().size()
                     + " pinned=" + shortcuts.getPinnedShortcuts().size());
