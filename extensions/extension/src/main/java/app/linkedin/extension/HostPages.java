@@ -86,6 +86,9 @@ final class HostPages {
         imoToggle(context, page, "app.loki.menu.gboardclipboard", "Delete copied passwords after 1 hour",
                 "Passwords and codes copied from password managers or bank apps leave the clipboard after an hour, whatever the keep setting.",
                 app.loki.extension.GboardClipboard.SENSITIVE, true);
+        imoToggle(context, page, "app.loki.menu.gboardclipboard", "Keep copied text in one piece",
+                "One copy makes one clip. Off: Gboard also saves each number, link, date and address in it as its own clip.",
+                app.loki.extension.GboardClipboard.WHOLE, true);
         imoToggle(context, page, "app.loki.menu.gboardclipboard", "Clean links when copied",
                 "Removes trackers (utm_, fbclid, si, X's s and t, Amazon ref) from links you copy, using ClearURLs' rules. "
                         + "Works while Gboard (Loki) is your keyboard.", app.loki.extension.GboardLinks.SWITCH, true);

@@ -409,6 +409,69 @@ private val linkCleaner = bytecodePatch {
     }
 }
 
+/**
+ * One copy, one clip. Gboard looks for numbers, links, dates and addresses in a copied text and saves each as a clip of
+ * its own next to the full text. Its clipboard listener hands that list to one method that saves it; only the full text
+ * goes through. The clipboard screen can save a clip too and asks the same splitter, where "nothing found" is a normal
+ * answer.
+ */
+private val wholeClips = bytecodePatch {
+    execute {
+        var listener: String? = null
+        classDefForEach { def ->
+            if ("Landroid/content/ClipboardManager\$OnPrimaryClipChangedListener;" in def.interfaces &&
+                def.methods.any { it.parameterTypes == listOf("Landroid/content/Context;", "Landroid/content/ClipData;", "Landroid/content/ClipDescription;", "Z") }
+            ) listener = def.type
+        }
+        val type = listener ?: throw app.morphe.patcher.patch.PatchException("Gboard: clipboard listener not found")
+        val save = mutableClassDefBy(type).methods.filter {
+            it.parameterTypes == listOf("Ljava/util/List;") && it.returnType == "V"
+        }
+        if (save.size != 1) throw app.morphe.patcher.patch.PatchException("Gboard: clip saving not found (${save.size})")
+        save.single().addInstructions(
+            0,
+            """
+                invoke-static { p1 }, Lapp/loki/extension/GboardClipboard;->whole(Ljava/util/List;)Ljava/util/List;
+                move-result-object p1
+            """.trimIndent(),
+        )
+
+        // The clipboard screen's way in: a method that only passes its two arguments on to the listener's splitter.
+        val passes = mutableListOf<Pair<String, com.android.tools.smali.dexlib2.iface.Method>>()
+        classDefForEach { def ->
+            if (def.type == type) return@classDefForEach
+            def.methods.forEach { method ->
+                if (method.parameterTypes.size != 2 || !method.returnType.startsWith("L")) return@forEach
+                if (method.implementation?.instructions?.any {
+                        val ref = (it as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)
+                            ?.reference as? com.android.tools.smali.dexlib2.iface.reference.MethodReference
+                        ref != null && ref.definingClass == type && ref.returnType == method.returnType &&
+                            ref.parameterTypes.map { p -> p.toString() } == method.parameterTypes.map { p -> p.toString() }
+                    } == true
+                ) passes += def.type to method
+            }
+        }
+        if (passes.size != 1) throw app.morphe.patcher.patch.PatchException("Gboard: clip splitter not found (${passes.size})")
+        val (owner, found) = passes.single()
+        val method = mutableClassDefBy(owner).methods.first {
+            it.name == found.name && it.parameterTypes == found.parameterTypes && it.returnType == found.returnType
+        }
+        // This method has no spare register, so its answer is filtered on the way out instead.
+        val code = method.implementation!!.instructions.toList()
+        val answer = code.indexOfFirst { it.opcode == com.android.tools.smali.dexlib2.Opcode.MOVE_RESULT_OBJECT }
+        if (answer < 0) throw app.morphe.patcher.patch.PatchException("Gboard: clip splitter's answer not found")
+        val register = (code[answer] as com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction).registerA
+        method.addInstructions(
+            answer + 1,
+            """
+                invoke-static/range { v$register .. v$register }, Lapp/loki/extension/GboardClipboard;->pieces(Ljava/lang/Object;)Ljava/lang/Object;
+                move-result-object v$register
+                check-cast v$register, ${method.returnType}
+            """.trimIndent(),
+        )
+    }
+}
+
 /** Gboard's "%d hours" text for the clipboard slider (plurals id in 18.6.10). */
 private const val CLIPBOARD_PLURALS = 0x7f120007L
 
@@ -425,6 +488,7 @@ val gboardClipboardPatch = bytecodePatch(
     compatibleWith(Constants.COMPATIBILITY_GBOARD)
     dependsOn(
         gboardFlagHook, menuPatch, gboardMenuEntryPatch, clipboardLabels, clipboardCount, sensitiveClips, linkCleaner,
+        wholeClips,
         menuFlagPatch("app.loki.menu.gboardclipboard"),
     )
     execute { }
