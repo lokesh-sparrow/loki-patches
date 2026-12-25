@@ -509,7 +509,7 @@ final class HostPages {
                 IconDrawable.KEY);
         page.info("Google sign-in", () -> "Through MicroG-RE");
         if (truecaller) page.info("Google Drive backup", () -> "Through MicroG-RE");
-        page.info("How to use it", () -> "Install MicroG-RE, add your Google account there, then sign in here.");
+        page.info("How to use it", () -> "Install MicroG-RE 8 or newer, add your Google account there, then sign in here.");
         return page;
     }
 

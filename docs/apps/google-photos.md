@@ -31,7 +31,7 @@
 ## Questions
 
 **Do I need MicroG-RE?**
-Yes. Install MicroG-RE and sign in to the same Google account before opening the patched Photos.
+Yes. Install MicroG-RE 8 or newer and sign in to the same Google account before opening the patched Photos.
 
 **Is the photo file changed?**
 No. The camera still writes your real phone model into each photo's EXIF data; only the upload handshake reports a Pixel XL.
