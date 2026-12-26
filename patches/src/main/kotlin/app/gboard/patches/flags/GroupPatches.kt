@@ -472,6 +472,60 @@ private val wholeClips = bytecodePatch {
     }
 }
 
+/** The search panel; only Gboard itself opens it. */
+private val clipSearchScreen = resourcePatch {
+    execute {
+        document("AndroidManifest.xml").use { document ->
+            val application = document.getElementsByTagName("application").item(0) as org.w3c.dom.Element
+            application.appendChild(
+                document.createElement("activity").also {
+                    it.setAttribute("android:name", "app.loki.extension.ClipSearchActivity")
+                    it.setAttribute("android:exported", "false")
+                    it.setAttribute("android:label", "Search clipboard")
+                    it.setAttribute("android:theme", "@android:style/Theme.Translucent.NoTitleBar")
+                    it.setAttribute("android:taskAffinity", "")
+                    it.setAttribute("android:excludeFromRecents", "true")
+                    it.setAttribute("android:launchMode", "singleTask")
+                    it.setAttribute("android:windowSoftInputMode", "stateAlwaysVisible|adjustResize")
+                },
+            )
+        }
+    }
+}
+
+private const val CLIPBOARD_KEYBOARD = "Lcom/google/android/apps/inputmethod/libs/clipboard/ClipboardKeyboard;"
+
+/**
+ * Search in the clipboard. When the clipboard opens, Gboard fetches its two views with the same call, first the list
+ * and then the top bar; the top bar is handed to Loki, which adds the search button to its row of icons.
+ */
+private val clipSearch = bytecodePatch {
+    dependsOn(clipSearchScreen)
+    execute {
+        val open = mutableClassDefBy(CLIPBOARD_KEYBOARD).methods.filter {
+            it.parameterTypes.map { p -> p.toString() } ==
+                listOf("Landroid/view/inputmethod/EditorInfo;", "Ljava/lang/Object;") && it.returnType == "V"
+        }
+        if (open.size != 1) throw app.morphe.patcher.patch.PatchException("Gboard: clipboard opening not found (${open.size})")
+        val method = open.single()
+        val code = method.implementation!!.instructions.toList()
+        val views = code.indices.filter { index ->
+            val ref = (code[index] as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)
+                ?.reference as? com.android.tools.smali.dexlib2.iface.reference.MethodReference
+            code[index].opcode == com.android.tools.smali.dexlib2.Opcode.INVOKE_VIRTUAL && ref != null &&
+                ref.returnType == "Landroid/view/View;" && ref.name != "findViewById" && ref.parameterTypes.size == 1 &&
+                code[index + 1].opcode == com.android.tools.smali.dexlib2.Opcode.MOVE_RESULT_OBJECT
+        }
+        if (views.size < 2) throw app.morphe.patcher.patch.PatchException("Gboard: clipboard top bar not found (${views.size})")
+        val bar = views[1] + 1
+        val register = (code[bar] as com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction).registerA
+        method.addInstructions(
+            bar + 1,
+            "invoke-static/range { v$register .. v$register }, Lapp/loki/extension/ClipSearchActivity;->attach(Landroid/view/View;)V",
+        )
+    }
+}
+
 /** Gboard's "%d hours" text for the clipboard slider (plurals id in 18.6.10). */
 private const val CLIPBOARD_PLURALS = 0x7f120007L
 
@@ -481,14 +535,14 @@ private const val CLIPBOARD_PLURALS = 0x7f120007L
  */
 val gboardClipboardPatch = bytecodePatch(
     name = "Clipboard history (Gboard)",
-    description = "Keeps clips up to 30 days or forever, shows up to 500 and removes trackers from copied links. " +
+    description = "Keeps clips up to 30 days or forever, shows and searches up to 500, and removes trackers from copied links. " +
         "Copied passwords still go after 1 hour.",
 ) {
     category("Feature")
     compatibleWith(Constants.COMPATIBILITY_GBOARD)
     dependsOn(
         gboardFlagHook, menuPatch, gboardMenuEntryPatch, clipboardLabels, clipboardCount, sensitiveClips, linkCleaner,
-        wholeClips,
+        wholeClips, clipSearch,
         menuFlagPatch("app.loki.menu.gboardclipboard"),
     )
     execute { }

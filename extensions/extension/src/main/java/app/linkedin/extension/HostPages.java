@@ -89,6 +89,9 @@ final class HostPages {
         imoToggle(context, page, "app.loki.menu.gboardclipboard", "Keep copied text in one piece",
                 "One copy makes one clip. Off: Gboard also saves each number, link, date and address in it as its own clip.",
                 app.loki.extension.GboardClipboard.WHOLE, true);
+        imoToggle(context, page, "app.loki.menu.gboardclipboard", "Search in the clipboard",
+                "A search button at the top of the clipboard. Tap a result to copy it, then paste. Copied passwords are left out.",
+                app.loki.extension.ClipSearchActivity.SWITCH, true);
         imoToggle(context, page, "app.loki.menu.gboardclipboard", "Clean links when copied",
                 "Removes trackers (utm_, fbclid, si, X's s and t, Amazon ref) from links you copy, using ClearURLs' rules. "
                         + "Works while Gboard (Loki) is your keyboard.", app.loki.extension.GboardLinks.SWITCH, true);
