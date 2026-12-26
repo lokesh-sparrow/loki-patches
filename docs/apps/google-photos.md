@@ -17,6 +17,9 @@
 | 🔑 **Google sign-in** | Sign-in and notifications go through MicroG-RE; the "This device isn't Play Protect certified" screen is never shown. |
 | 👯 **Next to the original** | Installs as `com.google.android.apps.photos.loki` beside the preinstalled Photos; nothing has to be uninstalled. |
 
+**Selected by default in Manager:** Backup doctor, Storage audit, Clean shares and Removable storage.
+Report actions still require user input, and SD card or USB backup stays off unless enabled in Loki settings.
+
 **Where Loki Patches lives:** the account menu - tap your avatar in the top right.
 
 ## What to expect
