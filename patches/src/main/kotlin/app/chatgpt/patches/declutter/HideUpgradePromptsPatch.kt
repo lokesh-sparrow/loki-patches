@@ -55,8 +55,8 @@ private fun BytecodePatchContext.hideOffersUnderAnswers() {
 @Suppress("unused")
 val hideUpgradePromptsPatch = bytecodePatch(
     name = "Hide upgrade prompts (ChatGPT)",
-    description = "Hides the Try Plus and free-trial pop-ups, Claim offer, the upgrade banners and prompts under " +
-        "answers, and invite prompts. Your plan does not change.",
+    description = "Hides Try Plus and trial pop-ups, Claim offer, upgrade banners, cards and menu items, Work mode offers " +
+        "and invite prompts. Your plan does not change.",
     default = true,
 ) {
     category("Declutter")
@@ -85,6 +85,18 @@ val hideUpgradePromptsPatch = bytecodePatch(
             composable("NoPaymentTrialCountdownPill"),
         )
         hideOffersUnderAnswers()
+
+        // Each of these has its own switch. Left alone on purpose: DefaultUpsellSection is the plans page itself,
+        // UpsellButton is also the button of the usage-limit notice, and the Dots and TurboTax offers are whole
+        // screens that would open empty.
+        hideComposables("chatgpt_promo_sidebar", composable("SidebarUpgradeItem"))
+        // For accounts without Work the Chat/Work toggle does nothing but open the offer.
+        hideComposables("chatgpt_promo_work", composable("LegacyWorkTabUpsellToggle"))
+        hideValdiComponents("chatgpt_promo_work", "WorkModelUpsellBottomSheet", "WorkUpsellBottomSheet")
+        hideComposables("chatgpt_promo_cards", composable("InlineUpsellCard", parameters = 4))
+        hideComposables("chatgpt_promo_trials", composable("NoPaymentTrialClaimSheet", parameters = 4))
+        hideValdiComponents("chatgpt_promo_trials", "NoPaymentTrialStartedBottomSheet")
+        hideComposables("chatgpt_promo_library", composable("LibraryUpgradeBottomSheet"))
 
         // "Upgrade to ChatGPT Plus" row in Settings and Account: j30.d() builds it (the only j30 method returning pr51).
         // Found by shape: ChatGPT renames its classes in every build. The row's class loads "subscription_upsell";

@@ -161,7 +161,7 @@ final class HostPages {
     private static SettingsActivity.Page chatgptPrivacy(Context context) {
         SettingsActivity.Page page = new SettingsActivity.Page("Privacy", IconDrawable.SHIELD);
         imoToggle(context, page, "app.loki.menu.hideads", "Hide ads",
-                "Removes sponsored cards under answers and in search.", "chatgpt_ads", true);
+                "Removes sponsored cards under answers and in search, and the pop-up introducing ads.", "chatgpt_ads", true);
         imoToggle(context, page, "app.loki.menu.telemetry", "Block telemetry",
                 "Stops crash reports, usage tracking and app events being sent.",
                 "chatgpt_telemetry", true);
@@ -176,6 +176,17 @@ final class HostPages {
         imoToggle(context, page, "app.loki.menu.promos", "Hide upgrade prompts",
                 "Hides Try Plus and trial pop-ups and the Upgrade rows and banners.",
                 "chatgpt_promos", true);
+        imoToggle(context, page, "app.loki.menu.promos", "Hide side menu upgrade",
+                "Hides the upgrade item in the side menu.", "chatgpt_promo_sidebar", true);
+        imoToggle(context, page, "app.loki.menu.promos", "Hide Work mode offers",
+                "Hides the Chat/Work toggle that only opens an offer, and the offer for locked models.",
+                "chatgpt_promo_work", true);
+        imoToggle(context, page, "app.loki.menu.promos", "Hide upgrade cards in chats",
+                "Hides the upgrade cards shown inside a chat.", "chatgpt_promo_cards", true);
+        imoToggle(context, page, "app.loki.menu.promos", "Hide free trial notices",
+                "Hides the claim trial and trial started pop-ups.", "chatgpt_promo_trials", true);
+        imoToggle(context, page, "app.loki.menu.promos", "Hide Library upgrade pop-up",
+                "Hides the upgrade pop-up in Library.", "chatgpt_promo_library", true);
         imoToggle(context, page, "app.loki.menu.followups", "Hide follow-up suggestions",
                 "Hides the suggested next questions under answers.", "chatgpt_followups", true);
         imoToggle(context, page, "app.loki.menu.plaincopy", "Copy as plain text",
