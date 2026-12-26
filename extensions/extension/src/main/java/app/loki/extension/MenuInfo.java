@@ -75,6 +75,7 @@ public final class MenuInfo {
             rows.add(new String[]{"Storage audit (Google Photos)", flag(flags, "app.loki.menu.storageaudit")});
             rows.add(new String[]{"Clean shares (Google Photos)", flag(flags, "app.loki.menu.cleanshare")});
             rows.add(new String[]{"Removable storage (Google Photos)", flag(flags, "app.loki.menu.removable")});
+            rows.add(new String[]{"Full-Speed Background Network (Google Photos)", flag(flags, "app.loki.menu.fullspeednetwork")});
             rows.add(new String[]{"GmsCore support (Google Photos)", flag(flags, "app.loki.menu.gmscore")});
         } else if (pkg.startsWith("com.mxtech.videoplayer")) {
             rows.add(new String[]{"All codecs", flag(flags, "app.loki.menu.codec")});

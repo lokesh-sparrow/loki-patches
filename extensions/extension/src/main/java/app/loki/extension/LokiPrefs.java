@@ -47,7 +47,7 @@ public final class LokiPrefs {
         return out;
     }
 
-    /** Writes the booleans and strings of a backup back; returns how many were applied. */
+    /** Writes the supported values of a backup back; returns how many were applied. */
     public static int fromJson(Context context, JSONObject in) throws JSONException {
         SharedPreferences.Editor edit = store(context).edit();
         int applied = 0;
@@ -59,6 +59,18 @@ public final class LokiPrefs {
                 applied++;
             } else if (value instanceof String) {
                 edit.putString(key, (String) value);
+                applied++;
+            } else if (value instanceof Integer) {
+                edit.putInt(key, (Integer) value);
+                applied++;
+            } else if (value instanceof Long) {
+                edit.putLong(key, (Long) value);
+                applied++;
+            } else if (value instanceof Float) {
+                edit.putFloat(key, (Float) value);
+                applied++;
+            } else if (value instanceof Double) {
+                edit.putFloat(key, ((Double) value).floatValue());
                 applied++;
             }
         }

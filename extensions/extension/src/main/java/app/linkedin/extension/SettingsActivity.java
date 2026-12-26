@@ -817,7 +817,7 @@ public class SettingsActivity extends Activity {
     }
 
     /** Redraw in place and stay at the same scroll offset, after a change made on this page. */
-    private void refresh() {
+    void refresh() {
         int offset = scroll.getScrollY();
         fill();
         scroll.post(() -> scroll.scrollTo(0, offset));

@@ -1,7 +1,7 @@
 <!-- HEADER_START -->
 # <img src="../../assets/icons/com.google.android.apps.photos.png" width="36" height="36" align="top" alt=""> Google Photos
 
-![version](https://img.shields.io/badge/version-8.4.0.1038368332-2563eb?style=for-the-badge&labelColor=0d1117) ![patches](https://img.shields.io/badge/patches-8-14b8a6?style=for-the-badge&labelColor=0d1117) ![file](https://img.shields.io/badge/file-APKM%20%28Android%208%2B%29-0ea5e9?style=for-the-badge&labelColor=0d1117) ![menu](https://img.shields.io/badge/menu-Account%20menu-6e7681?style=for-the-badge&labelColor=0d1117)
+![version](https://img.shields.io/badge/version-8.4.0.1038368332-2563eb?style=for-the-badge&labelColor=0d1117) ![patches](https://img.shields.io/badge/patches-9-14b8a6?style=for-the-badge&labelColor=0d1117) ![file](https://img.shields.io/badge/file-APKM%20%28Android%208%2B%29-0ea5e9?style=for-the-badge&labelColor=0d1117) ![menu](https://img.shields.io/badge/menu-Account%20menu-6e7681?style=for-the-badge&labelColor=0d1117)
 
 [← All apps](../../README.md#apps)&nbsp;&nbsp;•&nbsp;&nbsp;`com.google.android.apps.photos`&nbsp;&nbsp;•&nbsp;&nbsp;[v3.12.0](https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.0)
 
@@ -16,6 +16,7 @@
 | 📷 **Real camera folder** | Only `DCIM/Camera` counts as Camera. Screenshots and other apps' DCIM folders become ordinary folders you choose in Photos › Backup › Backup device folders. |
 | 🔑 **Google sign-in** | Sign-in and notifications go through MicroG-RE; the "This device isn't Play Protect certified" screen is never shown. |
 | 👯 **Next to the original** | Installs as `com.google.android.apps.photos.loki` beside the preinstalled Photos; nothing has to be uninstalled. |
+| ⚡ **Full-Speed Background Network** | Keeps uploads and downloads at foreground-service priority while Photos is unfocused, with high-performance Wi-Fi/CPU locks, scheduling, timed boosts and guards. Enabled by default. |
 
 **Where Loki Patches lives:** the account menu - tap your avatar in the top right.
 
@@ -25,6 +26,7 @@
 - **The phone shows as a Pixel XL** in your Google account's device list. That is the identity every upload reports.
 - **Creations Google renders on its servers** (memories, collages, animations) still use your quota.
 - **Sign in inside the patched app only.** Uploads made by the stock app are charged as usual.
+- **Full-Speed Background Network is on by default.** It uses a foreground data-sync service and, by default, high-performance Wi-Fi and partial CPU wake locks. The Wi-Fi/Ethernet guard is on; mobile data is not boosted. Scheduling and the charging-only guard are off until enabled. Thermal protection releases the locks if the device gets too hot; this feature can increase battery use.
 - **Background backup on Samsung:** set the patched Photos to *Unrestricted* battery use and keep it out of *Sleeping apps*, or backup may wait until you open the app.
 - **The camera's thumbnail opens only the original Photos.** Pixel Camera sends the last shot to the app named `com.google.android.apps.photos` and nothing else; if that app is disabled it shows *Photos disabled*. Keep the original Photos enabled (its backup off) so the thumbnail works, or open the patched Photos yourself - your photos are saved either way.
 
@@ -46,6 +48,7 @@ Not without root. The preinstalled Photos is signed by Google and lives in the s
 |---|---|---|
 | **Backup doctor (Google Photos)** | Lists every photo and video on the phone that is not backed up and why, with Retry and Back up now. |  |
 | **Clean shares (Google Photos)** | Photos you share go out without location and camera details, like MIUI's share. Your originals are not changed. |  |
+| **Full-Speed Background Network (Google Photos)** | Keeps Photos at foreground priority for background transfers; high-performance Wi-Fi/CPU locks, schedules, timed boosts and guards. |  |
 | **GmsCore support (Google Photos)** | Google sign-in and backup work through MicroG-RE instead of Google Play services. Needs MicroG-RE 8 or newer, signed in to the same account. |  |
 | **Install next to the original (Google Photos)** | Installs as a separate app next to the original Photos. Needs GmsCore support to sign in; turn backup off in the original Photos. |  |
 | **Only real camera photos count as Camera** | Only DCIM/Camera counts as Camera, so screenshots and other DCIM folders become normal folders you choose to back up. |  |

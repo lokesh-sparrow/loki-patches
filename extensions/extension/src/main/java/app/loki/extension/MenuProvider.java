@@ -31,6 +31,7 @@ public final class MenuProvider extends ContentProvider {
     @Override
     public boolean onCreate() {
         LokiLog.attach(getContext());
+        FullSpeedNetworkManager.init(getContext());
         // Written on purpose at every start: a report that arrives empty cannot be diagnosed, and this line alone
         // says whether the patched code ran at all.
         // audit: keep

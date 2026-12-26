@@ -35,10 +35,11 @@ came from.
 -------------------------------
 
 Loki Patches is maintained by Lokesh Sparrow. It is a patch bundle for the
-LinkedIn, Splitwise, Truecaller and Doc Scanner Android apps, and is used
-together with Morphe.
+LinkedIn, Splitwise, Truecaller, Doc Scanner and Google Photos Android apps,
+and is used together with Morphe.
 
-The code in this repository is written by Lokesh Sparrow.
+The original code in this repository is written by Lokesh Sparrow; adapted
+third-party code is credited in section 3.
 
 History: releases v1.0.0 through v1.2.5 were built on Michii Patches by
 heyymichii (https://github.com/heyymichii/michii-patches) and the Morphe
@@ -83,11 +84,22 @@ If a term above cannot be met for a particular redistribution, that
 redistribution may not use this project's code under this licence. Ask
 first; the answer is usually yes with a different arrangement.
 
-3. What this licence does not cover
+3. Adapted GPL-3.0 component
+----------------------------
+
+The Full-Speed Background Network runtime and scheduling implementation is
+adapted from
+https://github.com/mjyoke1111/gphotos-ultimate, by the upstream maintainer
+mjyoke1111, under GPL-3.0. The adaptation is integrated with Loki Patches'
+extension, preferences and settings screen; the feature and its runtime master
+switch are enabled by default. The upstream repository's GPL-3.0 text is
+identical to the GPL-3.0 text already supplied in this repository's LICENSE.
+
+4. What this licence does not cover
 -----------------------------------
 
 The patches modify apps on the user's own device. Each app, its name and its
-trademarks belong to its owner (LinkedIn, Splitwise, Truecaller, and the
+trademarks belong to its owner (LinkedIn, Splitwise, Truecaller, Google and the
 developer of Doc Scanner) and are not covered by this licence or by this
 NOTICE. Nothing here grants permission to distribute a modified copy of any
 of these apps.

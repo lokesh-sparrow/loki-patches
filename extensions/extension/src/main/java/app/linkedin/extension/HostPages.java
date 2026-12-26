@@ -5,8 +5,12 @@
 
 package app.linkedin.extension;
 
+import android.app.TimePickerDialog;
 import android.content.Context;
+import android.text.format.DateFormat;
 
+import app.loki.extension.FullSpeedNetworkManager;
+import app.loki.extension.FullSpeedSchedule;
 import app.loki.extension.LokiSwitches;
 import app.loki.extension.MenuInfo;
 import app.loki.extension.SplitwiseFeatures;
@@ -44,6 +48,7 @@ final class HostPages {
                 || on(context, "app.loki.menu.storageaudit") || on(context, "app.loki.menu.removable"))) {
             pages.add(backup(context));
         }
+        if (photos && on(context, "app.loki.menu.fullspeednetwork")) pages.add(photosNetwork(context));
         if (mx && (on(context, "app.loki.menu.license") || on(context, "app.loki.menu.codec"))) {
             pages.add(player(context));
         }
@@ -371,6 +376,101 @@ final class HostPages {
             page.info("Check", () -> "MX Player \u203a Settings \u203a Decoder \u203a Custom codec reads 1.87.0");
         }
         return page;
+    }
+
+
+    /** Google Photos: foreground transfer priority, guarded locks, schedule and temporary boosts. */
+    private static SettingsActivity.Page photosNetwork(Context context) {
+        SettingsActivity.Page page = new SettingsActivity.Page("Network", IconDrawable.CLOUD);
+        SettingsActivity screen = (SettingsActivity) context;
+        page.toggle("Full-Speed Background Network",
+                "Keeps uploads and downloads responsive while Photos is unfocused. On by default; Wi-Fi guard is on.",
+                new SettingsActivity.Toggle() {
+                    public boolean get() {
+                        return FullSpeedNetworkManager.isEnabled(context);
+                    }
+
+                    public void set(boolean on) {
+                        FullSpeedNetworkManager.setEnabled(context, on);
+                        screen.refresh();
+                    }
+                });
+        page.toggle("Use a time window", "Only boost during the time window below. Off: boost whenever the guards allow it.",
+                new SettingsActivity.Toggle() {
+                    public boolean get() {
+                        return FullSpeedNetworkManager.isScheduleEnabled(context);
+                    }
+
+                    public void set(boolean on) {
+                        FullSpeedNetworkManager.setScheduleEnabled(context, on);
+                        screen.refresh();
+                    }
+                });
+        page.shown("Start time", () -> FullSpeedSchedule.formatTime(FullSpeedNetworkManager.getStartMinutes(context)),
+                () -> chooseNetworkTime(screen, true), () -> FullSpeedNetworkManager.isScheduleEnabled(context));
+        page.shown("End time", () -> FullSpeedSchedule.formatTime(FullSpeedNetworkManager.getEndMinutes(context)),
+                () -> chooseNetworkTime(screen, false), () -> FullSpeedNetworkManager.isScheduleEnabled(context));
+        page.toggle("Wi-Fi or Ethernet only", "Do not boost over mobile data.", new SettingsActivity.Toggle() {
+            public boolean get() {
+                return FullSpeedNetworkManager.isWifiOnly(context);
+            }
+
+            public void set(boolean on) {
+                FullSpeedNetworkManager.setWifiOnly(context, on);
+                screen.refresh();
+            }
+        });
+        page.toggle("Only while charging", "Wait for a charger before boosting.", new SettingsActivity.Toggle() {
+            public boolean get() {
+                return FullSpeedNetworkManager.isChargingOnly(context);
+            }
+
+            public void set(boolean on) {
+                FullSpeedNetworkManager.setChargingOnly(context, on);
+                screen.refresh();
+            }
+        });
+        page.toggle("High-performance Wi-Fi and CPU wake locks",
+                "Keeps Wi-Fi at high performance and the CPU awake during transfers. Thermal protection releases both when hot.",
+                new SettingsActivity.Toggle() {
+                    public boolean get() {
+                        return FullSpeedNetworkManager.isKeepAwakeEnabled(context);
+                    }
+
+                    public void set(boolean on) {
+                        FullSpeedNetworkManager.setKeepAwakeEnabled(context, on);
+                        screen.refresh();
+                    }
+                });
+        page.act("Boost for 1 hour", "Temporarily ignores the schedule; turns itself off when the hour ends.", () -> {
+            FullSpeedNetworkManager.startTimedBoost(context, 60);
+            screen.refresh();
+        });
+        page.act("Boost for 3 hours", "Temporarily ignores the schedule; turns itself off when the three hours end.", () -> {
+            FullSpeedNetworkManager.startTimedBoost(context, 180);
+            screen.refresh();
+        });
+        page.info("Status", () -> FullSpeedNetworkManager.getStandbyReason(context));
+        page.info("Traffic this session", () -> "↑ " + FullSpeedSchedule.formatBytes(FullSpeedNetworkManager.getSessionTxBytes())
+                + " / ↓ " + FullSpeedSchedule.formatBytes(FullSpeedNetworkManager.getSessionRxBytes()));
+        page.act("Battery optimization settings", "Open Android's battery optimization settings for this device.",
+                () -> FullSpeedNetworkManager.openBatteryOptimizationSettings(screen));
+        return page;
+    }
+
+    private static void chooseNetworkTime(SettingsActivity screen, boolean start) {
+        Context context = screen;
+        int current = start ? FullSpeedNetworkManager.getStartMinutes(context)
+                : FullSpeedNetworkManager.getEndMinutes(context);
+        new TimePickerDialog(screen, (view, hour, minute) -> {
+            int selected = hour * 60 + minute;
+            if (start) {
+                FullSpeedNetworkManager.setScheduleWindow(context, selected, FullSpeedNetworkManager.getEndMinutes(context));
+            } else {
+                FullSpeedNetworkManager.setScheduleWindow(context, FullSpeedNetworkManager.getStartMinutes(context), selected);
+            }
+            screen.refresh();
+        }, current / 60, current % 60, DateFormat.is24HourFormat(screen)).show();
     }
 
     /** Google Photos: what a share carries. Read at every share, so a change applies at once. */
