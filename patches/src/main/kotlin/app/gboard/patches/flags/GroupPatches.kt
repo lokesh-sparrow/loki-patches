@@ -132,6 +132,7 @@ private val writingToolsEngine = bytecodePatch {
     execute {
         var registry = 0
         var announce = 0
+        var current = 0
         classDefForEach { def ->
             val isRegistry = def.methods.any { it.loadsString("ServerSideGenAi") }
             val announcer = def.methods.filter {
@@ -172,9 +173,32 @@ private val writingToolsEngine = bytecodePatch {
                 )
                 announce++
             }
+            // The same class answers which engine is current. Without an announcement that is "none" once Writing
+            // Tools is on, so with the server engine kept it has to say so (2).
+            if (announcer.isNotEmpty()) {
+                val getters = mutable.methods.filter {
+                    it.parameterTypes.isEmpty() && it.returnType == "I" &&
+                        com.android.tools.smali.dexlib2.AccessFlags.STATIC.isSet(it.accessFlags)
+                }
+                for (getter in getters) {
+                    if (getter.implementation!!.registerCount < 1) throw app.morphe.patcher.patch.PatchException("Gboard: current engine has no free register")
+                    getter.addInstructionsWithLabels(
+                        0,
+                        """
+                            invoke-static { }, Lapp/loki/extension/GboardGenAi;->current()Z
+                            move-result v0
+                            if-eqz v0, :loki_go
+                            const/4 v0, 0x2
+                            return v0
+                        """.trimIndent(),
+                        app.morphe.patcher.util.smali.ExternalLabel("loki_go", getter.getInstruction(0)),
+                    )
+                    current++
+                }
+            }
         }
-        if (registry != 1 || announce != 1) {
-            throw app.morphe.patcher.patch.PatchException("Gboard: Writing Tools engine not found ($registry, $announce)")
+        if (registry != 1 || announce != 1 || current != 1) {
+            throw app.morphe.patcher.patch.PatchException("Gboard: Writing Tools engine not found ($registry, $announce, $current)")
         }
     }
 }
