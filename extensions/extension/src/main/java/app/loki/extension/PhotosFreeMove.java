@@ -393,8 +393,14 @@ public final class PhotosFreeMove {
                     active.add(j);
                     if (j.state != UPLOADING || (j.uploaded == 0 && now - j.since < SLOW)) busy++;
                 }
+                if (!provenFree && active.isEmpty()) {
+                    // The smallest goes first: everything waits for this one, and a large video can take an hour.
+                    Job first = open.get(0);
+                    for (Job j : open) if (j.chargedBytes < first.chargedBytes) first = j;
+                    active.add(first);
+                }
                 for (Job j : open) {
-                    if (provenFree ? busy >= BATCH || active.size() >= MAX_COPIES : !active.isEmpty()) break;
+                    if (!provenFree || busy >= BATCH || active.size() >= MAX_COPIES) break;
                     if (j.state != QUEUED) continue;
                     active.add(j);
                     busy++;

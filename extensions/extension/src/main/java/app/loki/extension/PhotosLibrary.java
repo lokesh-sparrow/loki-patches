@@ -614,6 +614,8 @@ public final class PhotosLibrary {
         Uri uri;
         String mediaKey;
         String mime;
+        /** The file name Google has for it. */
+        String name;
     }
 
     public static Audit audit(Context context) {
@@ -649,7 +651,8 @@ public final class PhotosLibrary {
                             + (remote.contains("quota_charged_bytes") ? "quota_charged_bytes" : "0") + ", 0)), MAX("
                             + (remote.contains("mime_type") ? "mime_type" : "''") + "), MAX("
                             + (remote.contains("media_key") ? "media_key" : "NULL") + "), MAX("
-                            + (remote.contains("type") ? "type" : "NULL") + ") FROM remote_media" + where
+                            + (remote.contains("type") ? "type" : "NULL") + "), MAX("
+                            + (remote.contains("filename") ? "filename" : "NULL") + ") FROM remote_media" + where
                             + " GROUP BY dedup_key", null)) {
                         while (c.moveToNext()) {
                             Raw raw = new Raw();
@@ -660,6 +663,7 @@ public final class PhotosLibrary {
                             String mime = c.isNull(3) ? "" : c.getString(3);
                             raw.video = isVideo(c.isNull(5) ? null : c.getString(5), mime);
                             raw.mime = mime;
+                            raw.name = c.isNull(6) ? null : c.getString(6);
                             raw.mediaKey = c.isNull(4) ? null : c.getString(4);
                             String[] here = onPhone.get(raw.dedup);
                             if (here != null) {
@@ -727,6 +731,7 @@ public final class PhotosLibrary {
                     item.mediaKey = raw.mediaKey;
                     item.mime = raw.mime;
                     item.name = here && raw.local.name != null ? raw.local.name
+                            : raw.name != null && raw.name.lastIndexOf('.') > 0 ? raw.name
                             : (raw.video ? "VID_" : "IMG_") + new java.text.SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT)
                             .format(new java.util.Date(raw.time)) + extension(raw.mime, raw.video);
                     charged.add(item);
