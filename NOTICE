@@ -34,11 +34,11 @@ came from.
 1. Where this project came from
 -------------------------------
 
-Loki Patches is maintained by Lokesh Sparrow. It is a patch bundle for the
-LinkedIn, Splitwise, Truecaller and Doc Scanner Android apps, and is used
-together with Morphe.
+Loki Patches is maintained by Lokesh Sparrow. It is a patch bundle for Android
+apps and is used together with Morphe.
 
-The code in this repository is written by Lokesh Sparrow.
+The original Loki Patches code is written by Lokesh Sparrow. Upstream-derived
+material is identified in its source header and in section 3 below.
 
 History: releases v1.0.0 through v1.2.5 were built on Michii Patches by
 heyymichii (https://github.com/heyymichii/michii-patches) and the Morphe
@@ -83,11 +83,32 @@ If a term above cannot be met for a particular redistribution, that
 redistribution may not use this project's code under this licence. Ask
 first; the answer is usually yes with a different arrangement.
 
-3. What this licence does not cover
+3. Upstream-derived source material
 -----------------------------------
 
-The patches modify apps on the user's own device. Each app, its name and its
-trademarks belong to its owner (LinkedIn, Splitwise, Truecaller, and the
-developer of Doc Scanner) and are not covered by this licence or by this
-NOTICE. Nothing here grants permission to distribute a modified copy of any
-of these apps.
+The Google Photos AMOLED theme adapts the semantic-luminance color classifier
+and resource transformation from `https://github.com/k4z3x0r/kazexor-patches`:
+
+- `patches/src/main/kotlin/app/zaxor/patches/photos/shared/PhotosPatchKernel.kt`
+- `patches/src/main/kotlin/app/zaxor/patches/photos/viewer/PhotosViewerAndDisplayPatches.kt`
+- `extensions/photos/src/main/java/app/zaxor/extension/photos/PhotosWindowController.java`
+
+Source revision: [`6b0d9e44`](https://github.com/k4z3x0r/kazexor-patches/commit/6b0d9e44).
+Copyright (C) 2026 k4z3x0r.
+License: `GPL-3.0-or-later`.
+
+Adapted files:
+- `patches/src/main/kotlin/app/gphotos/patches/theme/AmoledDarkThemePatch.kt`
+- `extensions/extension/src/main/java/app/loki/extension/PhotosAmoled.java`
+
+These files retain the upstream copyright and license identifier and mark the
+modifications by Lokesh Sparrow. No unrelated KazeXor modules or Aurora
+settings framework are included.
+
+4. What this licence does not cover
+-----------------------------------
+
+The patches modify third-party apps on the user's own device. Each app, its
+name and its trademarks belong to its respective owner and are not covered by
+this licence or by this NOTICE. Nothing here grants permission to distribute
+a modified copy of any of these apps.

@@ -71,6 +71,7 @@ public final class MenuInfo {
         } else if (pkg.startsWith("com.google.android.apps.photos")) {
             rows.add(new String[]{"Unlimited backup (Pixel XL)", flag(flags, "app.loki.menu.pixelspoof")});
             rows.add(new String[]{"Only real camera photos count as Camera", flag(flags, "app.loki.menu.dcimcamera")});
+            rows.add(new String[]{"AMOLED pure black dark theme", flag(flags, "app.loki.menu.photosamoled")});
             rows.add(new String[]{"Backup doctor (Google Photos)", flag(flags, "app.loki.menu.backupdoctor")});
             rows.add(new String[]{"Storage audit (Google Photos)", flag(flags, "app.loki.menu.storageaudit")});
             rows.add(new String[]{"Clean shares (Google Photos)", flag(flags, "app.loki.menu.cleanshare")});
