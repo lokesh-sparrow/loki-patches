@@ -2287,7 +2287,17 @@ public class SettingsActivity extends Activity {
             content.addView(clean);
             askTrashOnce(old);
         }
-        for (app.loki.extension.PhotosFreeMove.Job j : jobs) {
+        // Under way first, then stopped, done and waiting; thousands of cards every five seconds would freeze the page.
+        List<app.loki.extension.PhotosFreeMove.Job> shown = new ArrayList<>();
+        for (int pass = 0; pass < 4; pass++) {
+            for (app.loki.extension.PhotosFreeMove.Job j : jobs) {
+                int group = j.state == app.loki.extension.PhotosFreeMove.QUEUED ? 3
+                        : j.state == app.loki.extension.PhotosFreeMove.FAILED ? 1
+                        : j.state == app.loki.extension.PhotosFreeMove.DONE ? 2 : 0;
+                if (group == pass && shown.size() < 100) shown.add(j);
+            }
+        }
+        for (app.loki.extension.PhotosFreeMove.Job j : shown) {
             LinearLayout card = photosCard();
             int tone = !app.loki.extension.PhotosFreeMove.open(j) && j.state == app.loki.extension.PhotosFreeMove.DONE ? accent
                     : j.state == app.loki.extension.PhotosFreeMove.FAILED ? failedColor() : chargedColor();
@@ -2295,6 +2305,11 @@ public class SettingsActivity extends Activity {
             card.addView(photosMuted(app.loki.extension.PhotosLibrary.size(j.chargedBytes) + " charged"
                     + (j.note.isEmpty() ? "" : " \u00b7 " + j.note)));
             content.addView(card);
+        }
+        if (jobs.size() > shown.size()) {
+            LinearLayout more = photosCard();
+            more.addView(photosMuted("and " + (jobs.size() - shown.size()) + " more"));
+            content.addView(more);
         }
         List<TextView> buttons = new ArrayList<>();
         if (running) {

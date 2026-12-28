@@ -117,7 +117,7 @@ public final class PhotosLibrary {
                 (write ? SQLiteDatabase.OPEN_READWRITE : SQLiteDatabase.OPEN_READONLY) | SQLiteDatabase.ENABLE_WRITE_AHEAD_LOGGING);
     }
 
-    private static Set<String> columns(SQLiteDatabase db, String table) {
+    static Set<String> columns(SQLiteDatabase db, String table) {
         Set<String> out = new HashSet<>();
         try (Cursor c = db.rawQuery("PRAGMA table_info(" + table + ")", null)) {
             int name = c.getColumnIndex("name");
@@ -498,6 +498,28 @@ public final class PhotosLibrary {
             if (n > 0) lastHandedOver += n;
         }
         return changed;
+    }
+
+    /** One item back to pending, the same reset as {@link #retry}; the caller asks for the upload. */
+    static void requeue(Context context, int account, String key) {
+        try (SQLiteDatabase sql = open(context.getDatabasePath("gphotos" + account + ".db"), true)) {
+            Set<String> status = columns(sql, "backup_item_status");
+            ContentValues values = new ContentValues();
+            values.put("state", STATE_PENDING);
+            for (String column : new String[]{"permanent_failure_reason", "logged_upload_started", "next_attempt_timestamp",
+                    "upload_attempt_count"}) {
+                if (status.contains(column)) values.put(column, 0L);
+            }
+            sql.update("backup_item_status", values, "dedup_key = ? AND state = " + STATE_FAILED
+                    + (status.contains("in_locked_folder") ? " AND in_locked_folder = 0" : ""), new String[]{key});
+            if (columns(sql, "local_media").contains("has_upload_permanently_failed")) {
+                ContentValues flag = new ContentValues();
+                flag.put("has_upload_permanently_failed", 0);
+                sql.update("local_media", flag, "dedup_key = ?", new String[]{key});
+            }
+        } catch (Throwable error) {
+            LokiLog.note("photos: could not reset the upload: " + error);
+        }
     }
 
     /** Photos' own Backup screen (its "Back up now" lives there). */
