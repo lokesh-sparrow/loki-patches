@@ -34,11 +34,17 @@ came from.
 1. Where this project came from
 -------------------------------
 
-Loki Patches is maintained by Lokesh Sparrow. It is a patch bundle for the
-LinkedIn, Splitwise, Truecaller and Doc Scanner Android apps, and is used
-together with Morphe.
+Loki Patches is maintained by Lokesh Sparrow. It is a patch bundle for
+Android apps including LinkedIn, Splitwise, Truecaller, Doc Scanner and
+Google Photos, and is used together with Morphe.
 
-The code in this repository is written by Lokesh Sparrow.
+The original Loki Patches code in this repository is written by Lokesh Sparrow.
+The Independent media scanner (the patch and Java extension under
+`patches/src/main/kotlin/app/gphotos/patches/scanner` and
+`extensions/extension/src/main/java/app/loki/extension/gphotos/mediascanner`)
+is adapted from GPhotos-MediaScanner
+(https://github.com/hmy0901/GPhotos-MediaScanner), licensed under GPLv3.
+This scanner adaptation is not authored by Lokesh Sparrow.
 
 History: releases v1.0.0 through v1.2.5 were built on Michii Patches by
 heyymichii (https://github.com/heyymichii/michii-patches) and the Morphe

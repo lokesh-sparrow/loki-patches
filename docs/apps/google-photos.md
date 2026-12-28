@@ -13,6 +13,7 @@
 | Feature | What you get |
 |---|---|
 | 💾 **Unlimited backup** | Photos and videos back up at original quality without counting against your Google storage. A newly backed-up photo reads "This item doesn't take up space in your account storage". |
+| 🔎 **Independent media scanner** | Finds local photos and videos directly from filesystem and SAF document trees, including files over 200 MB, even when MediaStore is empty, stale or broken. Scans in the background and is on by default; patch options include the 200 MB bypass (also on by default) and custom scan folders. |
 | 📷 **Real camera folder** | Only `DCIM/Camera` counts as Camera. Screenshots and other apps' DCIM folders become ordinary folders you choose in Photos › Backup › Backup device folders. |
 | 🔑 **Google sign-in** | Sign-in and notifications go through MicroG-RE; the "This device isn't Play Protect certified" screen is never shown. |
 | 👯 **Next to the original** | Installs as `com.google.android.apps.photos.loki` beside the preinstalled Photos; nothing has to be uninstalled. |
@@ -21,6 +22,7 @@
 
 ## What to expect
 
+- **The independent media scanner runs in the background.** It uses storage permissions already granted to Photos and persisted SAF document-tree access; inaccessible locations are not scanned.
 - **Photos uploaded before the patch stay charged.** Google decides what an upload costs once, at upload time; existing photos are not re-evaluated.
 - **The phone shows as a Pixel XL** in your Google account's device list. That is the identity every upload reports.
 - **Creations Google renders on its servers** (memories, collages, animations) still use your quota.
