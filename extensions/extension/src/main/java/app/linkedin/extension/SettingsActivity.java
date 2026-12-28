@@ -2211,6 +2211,7 @@ public class SettingsActivity extends Activity {
         ask("Make " + picked.size() + " free?")
                 .setMessage(tr("The first photo goes alone as a test. If Google does not store its new copy free, "
                         + "everything stops and nothing is deleted.\n\n"
+                        + "Each new copy keeps its date and its place in the timeline.\n\n"
                         + "Not kept on the new copy: albums, favourite, description and people tags.\n\n"
                         + "When done, empty Trash in Photos to get " + app.loki.extension.PhotosLibrary.size(bytes) + " back."))
                 .setPositiveButton(tr("Start"), (d, w) -> {
