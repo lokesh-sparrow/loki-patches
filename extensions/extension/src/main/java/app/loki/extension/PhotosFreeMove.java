@@ -471,6 +471,12 @@ public final class PhotosFreeMove {
                         fail(j, "The copy matched the original; this file type cannot be re-uploaded as new");
                         return true;
                     }
+                    Long shown = shownAt(context, j.account, "local_media", key);
+                    if (j.takenAt != 0 && shown != null && !PhotosDates.matches(j.takenAt, shown)) {
+                        deleteCopy(context, j); // nothing was uploaded yet
+                        fail(j, "Its date could not be kept on a new copy, so it was left as it is");
+                        return true;
+                    }
                     j.copyKey = key;
                     j.state = INDEXED;
                     j.since = now;
@@ -514,6 +520,16 @@ public final class PhotosFreeMove {
                                 + PhotosLibrary.size(copy[0]) + ")");
                         if (copy != null) halt(context, "Stopped: the re-uploaded copy of " + j.name + " counts against your "
                                 + "storage, so nothing more was moved and the old copy was kept.");
+                        return true;
+                    }
+                    Long shown = shownAt(context, j.account, "remote_media", j.copyKey);
+                    if (j.takenAt != 0 && shown != null && !PhotosDates.matches(j.takenAt, shown)) {
+                        // The old copy stays; the new one would only be a duplicate in the wrong place.
+                        if (cloudCopy(context, j.account, j.dedupKey) != null) {
+                            PhotosInternals.trashCloudCopy(context, j.account, Collections.singletonList(j.copyKey));
+                            deleteCopy(context, j);
+                        }
+                        fail(j, "Google gave the new copy another date, so the old one was kept");
                         return true;
                     }
                     long[] old = cloudCopy(context, j.account, j.dedupKey);
@@ -805,6 +821,7 @@ public final class PhotosFreeMove {
                 }
             }
             if (copied == 0) throw new IOException("The original is empty");
+            PhotosDates.embed(stage, j.takenAt, j.video);
             if (!PhotosDedupBreaker.tag(stage, "loki-free:" + j.dedupKey)) {
                 throw new IOException("This file type cannot be tagged, so Google would match the old copy");
             }
@@ -821,7 +838,7 @@ public final class PhotosFreeMove {
         values.put(MediaStore.MediaColumns.MIME_TYPE, j.mime);
         values.put(MediaStore.MediaColumns.RELATIVE_PATH, FOLDER);
         values.put(MediaStore.MediaColumns.IS_PENDING, 1);
-        if (j.takenAt > 0) values.put(MediaStore.MediaColumns.DATE_TAKEN, j.takenAt);
+        if (j.takenAt > 0) values.put(MediaStore.MediaColumns.DATE_TAKEN, PhotosDates.utc(j.takenAt));
         Uri collection = j.mime.startsWith("video/") ? MediaStore.Video.Media.EXTERNAL_CONTENT_URI
                 : MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
         ContentResolver resolver = context.getContentResolver();
@@ -834,6 +851,7 @@ public final class PhotosFreeMove {
                 int n;
                 while ((n = in.read(buffer)) > 0) out.write(buffer, 0, n);
             }
+            PhotosDates.stamp(context, uri, j.takenAt);
             values.clear();
             values.put(MediaStore.MediaColumns.IS_PENDING, 0);
             resolver.update(uri, values, null, null);
@@ -874,6 +892,17 @@ public final class PhotosFreeMove {
                     + (trash ? " AND (trash_timestamp IS NULL OR trash_timestamp = 0)" : ""), new String[]{dedupKey})) {
                 return c.moveToFirst() && c.getInt(0) > 0 ? new long[]{c.getLong(1)} : null;
             }
+        } catch (Throwable error) {
+            return null;
+        }
+    }
+
+    /** The date and time Photos shows this item at, or null when it is not there. */
+    private static Long shownAt(Context context, int account, String table, String dedupKey) {
+        try (SQLiteDatabase db = open(context, account);
+             Cursor c = db.rawQuery("SELECT MAX(capture_timestamp) FROM " + table + " WHERE dedup_key = ?",
+                     new String[]{dedupKey})) {
+            return c.moveToFirst() && !c.isNull(0) ? c.getLong(0) : null;
         } catch (Throwable error) {
             return null;
         }
