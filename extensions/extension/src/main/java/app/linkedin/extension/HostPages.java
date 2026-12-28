@@ -6,6 +6,7 @@
 package app.linkedin.extension;
 
 import android.content.Context;
+import android.content.Intent;
 
 import app.loki.extension.LokiSwitches;
 import app.loki.extension.MenuInfo;
@@ -41,7 +42,8 @@ final class HostPages {
         if (truecaller && on(context, "app.loki.menu.tctabs")) pages.add(truecallerTabs(context));
         if (photos && on(context, "app.loki.menu.cleanshare")) pages.add(photosSharing(context));
         if (photos && (on(context, "app.loki.menu.pixelspoof") || on(context, "app.loki.menu.backupdoctor")
-                || on(context, "app.loki.menu.storageaudit") || on(context, "app.loki.menu.removable"))) {
+                || on(context, "app.loki.menu.storageaudit") || on(context, "app.loki.menu.removable")
+                || on(context, "app.loki.menu.usbscanner"))) {
             pages.add(backup(context));
         }
         if (mx && (on(context, "app.loki.menu.license") || on(context, "app.loki.menu.codec"))) {
@@ -460,6 +462,13 @@ final class HostPages {
                     LokiSwitches.set(context, "photos_camera_only", on);
                 }
             }, false);
+        }
+        if (on(context, "app.loki.menu.usbscanner") && context instanceof SettingsActivity) {
+            SettingsActivity screen = (SettingsActivity) context;
+            page.act("External storage & USB scanner",
+                    "Browse USB drives and SD cards, add SAF folders, and manage scanning and cache settings.",
+                    () -> screen.startActivity(new Intent(screen,
+                            app.loki.extension.gphotos.usbscanner.UsbScannerActivity.class)));
         }
         if (on(context, "app.loki.menu.removable")) {
             page.toggle("Back up SD card and USB photos", "Off: photos on an SD card or USB drive show in Photos (view, "

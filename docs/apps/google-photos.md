@@ -16,6 +16,7 @@
 | 📷 **Real camera folder** | Only `DCIM/Camera` counts as Camera. Screenshots and other apps' DCIM folders become ordinary folders you choose in Photos › Backup › Backup device folders. |
 | 🔑 **Google sign-in** | Sign-in and notifications go through MicroG-RE; the "This device isn't Play Protect certified" screen is never shown. |
 | 👯 **Next to the original** | Installs as `com.google.android.apps.photos.loki` beside the preinstalled Photos; nothing has to be uninstalled. |
+| 💾 **USB & external storage** | Indexes USB drives, SD cards and chosen SAF folders in Photos, with fast replug recovery and background metadata enrichment. |
 
 **Where Loki Patches lives:** the account menu - tap your avatar in the top right.
 
@@ -53,3 +54,7 @@ Not without root. The preinstalled Photos is signed by Google and lives in the s
 | **Storage audit (Google Photos)** | Shows what is free or charged in your library and moves charged items you pick to free storage. |  |
 | **Unlimited backup (Pixel XL)** | Backs up original-quality photos for free by reporting the phone as a Pixel XL. Creations Google makes on its servers still use your storage. |  |
 <!-- PATCHES_END -->
+
+> The External storage & USB media scanner is enabled by default on Google Photos `8.4.0.1038368332`.
+> `alwaysMirrorMediaStore` remains off by default (recommended): native MediaStore queries pass through without
+> scanner overhead until a USB/SAF/custom folder is added. Enable it only on devices with a broken OS MediaStore.
