@@ -420,7 +420,7 @@ val removeAdsAndTrackersPatch = bytecodePatch(
     name = "Remove ads and trackers",
     description = "Removes ads, analytics and crash reporting, and the advertising ID. Does nothing on apps that " +
         "have their own ad removal.",
-    default = false,
+    default = true,
 ) {
     dependsOn(recordOriginalAppPatch)
     dependsOn(manifestPart)
