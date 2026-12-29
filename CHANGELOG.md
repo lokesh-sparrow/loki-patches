@@ -1,3 +1,11 @@
+## 3.12.2 (2026-12-29)
+
+### Fixes
+- **Google Photos:** Move to free storage moves every item and can free the phone space too.
+- **Google Photos:** Move to free storage keeps each photo's date and its place in the timeline.
+
+**89 patches for 14 apps.** Full list in the [README](https://github.com/lokesh-sparrow/loki-patches#apps).
+
 ## 3.12.1 (2026-12-28)
 
 ### Fixes
