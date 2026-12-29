@@ -471,12 +471,6 @@ public final class PhotosFreeMove {
                         fail(j, "The copy matched the original; this file type cannot be re-uploaded as new");
                         return true;
                     }
-                    Long shown = shownAt(context, j.account, "local_media", key);
-                    if (j.takenAt != 0 && shown != null && !PhotosDates.matches(j.takenAt, shown)) {
-                        deleteCopy(context, j); // nothing was uploaded yet
-                        fail(j, "Its date could not be kept on a new copy, so it was left as it is");
-                        return true;
-                    }
                     j.copyKey = key;
                     j.state = INDEXED;
                     j.since = now;
@@ -520,16 +514,6 @@ public final class PhotosFreeMove {
                                 + PhotosLibrary.size(copy[0]) + ")");
                         if (copy != null) halt(context, "Stopped: the re-uploaded copy of " + j.name + " counts against your "
                                 + "storage, so nothing more was moved and the old copy was kept.");
-                        return true;
-                    }
-                    Long shown = shownAt(context, j.account, "remote_media", j.copyKey);
-                    if (j.takenAt != 0 && shown != null && !PhotosDates.matches(j.takenAt, shown)) {
-                        // The old copy stays; the new one would only be a duplicate in the wrong place.
-                        if (cloudCopy(context, j.account, j.dedupKey) != null) {
-                            PhotosInternals.trashCloudCopy(context, j.account, Collections.singletonList(j.copyKey));
-                            deleteCopy(context, j);
-                        }
-                        fail(j, "Google gave the new copy another date, so the old one was kept");
                         return true;
                     }
                     long[] old = cloudCopy(context, j.account, j.dedupKey);
@@ -659,6 +643,11 @@ public final class PhotosFreeMove {
 
     private static void finishTrashed(Context context, Job j, String note) {
         j.state = DONE;
+        Long shown = shownAt(context, j.account, "remote_media", j.copyKey);
+        if (j.takenAt != 0 && shown != null && !PhotosDates.matches(j.takenAt, shown)) {
+            // Moving comes first; the item says when its date could not be carried over.
+            note += ". Its date changed: it was " + java.text.DateFormat.getDateInstance().format(new java.util.Date(PhotosDates.utc(j.takenAt)));
+        }
         j.note = note;
         if (j.fromCloud) {
             // Not on the phone before: its free copy is backed up, so the download leaves the phone again.

@@ -19,6 +19,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
+import java.util.zip.CRC32;
 
 /**
  * Keeps a copy at its original's place in the timeline. Photos and Google date a file by the date stored in it and,
@@ -74,13 +75,34 @@ final class PhotosDates {
         try (RandomAccessFile raw = new RandomAccessFile(file, "rw")) {
             byte[] start = new byte[8];
             raw.readFully(start);
-            if ((start[0] & 0xFF) == 0x89) return; // PNG checks its blocks; an edit in place would break the file
             byte[] there = new byte[19];
             raw.seek(range[0]);
             raw.readFully(there);
             if (!old.equals(new String(there, StandardCharsets.US_ASCII))) return;
             raw.seek(range[0]);
             raw.write(format.format(new Date(shown)).getBytes(StandardCharsets.US_ASCII));
+            if ((start[0] & 0xFF) == 0x89) pngChecksum(raw, range[0]);
+        }
+    }
+
+    /** PNG keeps a checksum per block: recomputes the one of the block that holds this position. */
+    private static void pngChecksum(RandomAccessFile raw, long inside) throws IOException {
+        long position = 8;
+        while (raw.length() - position >= 12) {
+            raw.seek(position);
+            long size = raw.readInt() & 0xFFFFFFFFL;
+            long end = position + 8 + size;
+            if (end + 4 > raw.length()) return;
+            if (inside >= position + 8 && inside < end) {
+                byte[] block = new byte[(int) size + 4]; // type and content
+                raw.seek(position + 4);
+                raw.readFully(block);
+                CRC32 crc = new CRC32();
+                crc.update(block);
+                raw.writeInt((int) crc.getValue());
+                return;
+            }
+            position = end + 4;
         }
     }
 

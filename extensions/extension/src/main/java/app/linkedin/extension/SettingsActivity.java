@@ -2208,13 +2208,22 @@ public class SettingsActivity extends Activity {
     private void confirmFreeMove(List<app.loki.extension.PhotosLibrary.Item> items, long bytes) {
         List<app.loki.extension.PhotosLibrary.Item> picked = new ArrayList<>();
         for (app.loki.extension.PhotosLibrary.Item item : items) if (freePicked.contains(item.dedupKey)) picked.add(item);
+        android.widget.CheckBox free = new android.widget.CheckBox(this);
+        free.setText(tr("Free phone space too: remove these from this phone (they stay in Google Photos)"));
+        free.setChecked(true);
+        free.setPadding(dp(8), 0, dp(8), 0);
+        LinearLayout holder = new LinearLayout(this);
+        holder.setPadding(dp(18), 0, dp(18), 0);
+        holder.addView(free, wide());
         ask("Make " + picked.size() + " free?")
+                .setView(holder)
                 .setMessage(tr("The first photo goes alone as a test. If Google does not store its new copy free, "
                         + "everything stops and nothing is deleted.\n\n"
-                        + "Each new copy keeps its date and its place in the timeline.\n\n"
+                        + "Dates are kept. If one cannot be, the item is still moved and says so.\n\n"
                         + "Not kept on the new copy: albums, favourite, description and people tags.\n\n"
                         + "When done, empty Trash in Photos to get " + app.loki.extension.PhotosLibrary.size(bytes) + " back."))
                 .setPositiveButton(tr("Start"), (d, w) -> {
+                    app.loki.extension.LokiSwitches.set(this, app.loki.extension.PhotosFreeMove.KEEP, !free.isChecked());
                     int added = app.loki.extension.PhotosFreeMove.add(this, picked);
                     freePicked.clear();
                     toast(added + (added == 1 ? " photo" : " photos") + " queued");
