@@ -32,6 +32,23 @@ public final class LokiSwitches {
     private LokiSwitches() {
     }
 
+    private static volatile int themeOverlay;
+    private static volatile int materialOverlay;
+
+    /**
+     * Called right after a screen wraps itself in one of the app's own themes (Splitwise's group and friend pages),
+     * which would otherwise paint the app's greys over the overlays on the activity's theme.
+     */
+    @SuppressWarnings("unused")
+    public static void themed(Context wrapper) {
+        try {
+            if (materialOverlay != 0) wrapper.getTheme().applyStyle(materialOverlay, true);
+            if (themeOverlay != 0) wrapper.getTheme().applyStyle(themeOverlay, true);
+        } catch (Throwable error) {
+            LokiLog.note("theme wrapper: " + error);
+        }
+    }
+
     // region IMO
 
     static final String IMO_VOICE = "imo_hide_voice";
@@ -145,6 +162,8 @@ public final class LokiSwitches {
         if (!amoled && !materialYou) return;
         amoledOn = amoled;
         materialYouOn = materialYou;
+        themeOverlay = amoled ? overlay : 0;
+        materialOverlay = materialYou ? material : 0;
         final int blackOverlay = amoled ? overlay : 0;
         final int youOverlay = materialYou ? material : 0;
         Application app = (Application) context.getApplicationContext();
@@ -166,9 +185,6 @@ public final class LokiSwitches {
 
             @Override
             public void onActivityCreated(Activity activity, Bundle state) {
-                // A screen that sets its own theme in onCreate (a group or friend page) paints its greys over the
-                // overlay again. This runs inside super.onCreate, after that and before the screen is built.
-                onActivityPreCreated(activity, state);
             }
 
             @Override
