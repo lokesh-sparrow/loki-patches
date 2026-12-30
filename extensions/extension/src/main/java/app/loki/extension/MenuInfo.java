@@ -56,6 +56,7 @@ public final class MenuInfo {
             rows.add(new String[]{"Hide Pro ads and upsells", flag(flags, "app.loki.menu.proads")});
             rows.add(new String[]{"AMOLED black (Splitwise)", flag(flags, "app.loki.menu.amoled")});
             rows.add(new String[]{"Material You (Splitwise)", flag(flags, "app.loki.menu.materialyou")});
+            rows.add(new String[]{"Liquid Glass (Splitwise)", flag(flags, "app.loki.menu.liquidglass")});
             rows.add(new String[]{"GmsCore support (Splitwise)", flag(flags, "app.loki.menu.gmscore")});
         } else if (pkg.startsWith("com.truecaller")) {
             rows.add(new String[]{"Enable premium features (Truecaller)", flag(flags, "app.loki.menu.premium")});
@@ -78,6 +79,7 @@ public final class MenuInfo {
             rows.add(new String[]{"Hide AI (Google Photos)", flag(flags, "app.loki.menu.photosai")});
             rows.add(new String[]{"Hide promos (Google Photos)", flag(flags, "app.loki.menu.photospromos")});
             rows.add(new String[]{"AMOLED black (Google Photos)", flag(flags, "app.loki.menu.photosamoled")});
+            rows.add(new String[]{"Liquid Glass (Google Photos)", flag(flags, "app.loki.menu.liquidglass")});
             rows.add(new String[]{"GmsCore support (Google Photos)", flag(flags, "app.loki.menu.gmscore")});
         } else if (pkg.startsWith("com.mxtech.videoplayer")) {
             rows.add(new String[]{"All codecs", flag(flags, "app.loki.menu.codec")});

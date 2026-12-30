@@ -344,6 +344,9 @@ public class SettingsActivity extends Activity {
 
     private Page appearance() {
         Page page = new Page("Appearance", IconDrawable.PALETTE);
+        if (app.loki.extension.MenuInfo.on(this, "app.loki.menu.liquidglass")) {
+            page.shown("Liquid Glass", () -> "The bottom bar as glass, with a live preview", this::openGlassPage, YES);
+        }
         if (Settings.isRemoveGapsAndDividersIncluded()) {
             page.sw(Settings.REMOVE_GAPS_AND_DIVIDERS, true, "Remove gaps and dividers",
                     "Removes the spacing between posts and the lines between list items. Restart " +
@@ -835,6 +838,8 @@ public class SettingsActivity extends Activity {
             drawSpace();
         } else if (FREE.equals(cardPage)) {
             drawFreeMove();
+        } else if (GLASS.equals(cardPage)) {
+            drawGlass();
         } else if (DAMAGED.equals(cardPage)) {
             drawDamaged();
         } else if ("About".equals(cardPage)) {
@@ -1634,6 +1639,152 @@ public class SettingsActivity extends Activity {
     private int pickShown = 30;
     private final java.util.Set<String> photosOpen = new java.util.HashSet<>();
 
+    static final String GLASS = "Liquid Glass";
+
+    void openGlassPage() {
+        navigate(() -> cardPage = GLASS);
+    }
+
+    private void drawGlass() {
+        android.widget.FrameLayout stage = new android.widget.FrameLayout(this);
+        android.widget.ScrollView tiles = new android.widget.ScrollView(this) {
+            @Override
+            public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+                // A swipe on the preview scrolls the preview alone, not the page around it.
+                getParent().requestDisallowInterceptTouchEvent(true);
+                return super.dispatchTouchEvent(event);
+            }
+        };
+        tiles.setNestedScrollingEnabled(false);
+        LinearLayout grid = column();
+        java.util.Random random = new java.util.Random(7);
+        for (int row = 0; row < 14; row++) {
+            LinearLayout line = new LinearLayout(this);
+            for (int i = 0; i < 4; i++) {
+                View tile = new View(this);
+                GradientDrawable fill = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{
+                        0xFF000000 | random.nextInt(0xFFFFFF), 0xFF000000 | random.nextInt(0xFFFFFF)});
+                tile.setBackground(fill);
+                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(62), 1);
+                p.setMargins(dp(1), dp(1), dp(1), dp(1));
+                line.addView(tile, p);
+            }
+            grid.addView(line);
+        }
+        tiles.addView(grid);
+        stage.addView(tiles, new android.widget.FrameLayout.LayoutParams(-1, -1));
+
+        LinearLayout tabs = new LinearLayout(this);
+        tabs.setPadding(dp(5), dp(5), dp(5), dp(5));
+        String[] names = getPackageName().startsWith("com.Splitwise")
+                ? new String[]{"Groups", "Friends", "Activity", "Account"}
+                : linkedIn ? new String[]{"Home", "Jobs", "Network", "Alerts"}
+                : new String[]{"Photos", "Collections", "Create"};
+        for (String name : names) {
+            TextView tab = label(name, 13, ink, true);
+            tab.setGravity(Gravity.CENTER);
+            tab.setSingleLine(true);
+            tab.setSelected(tabs.getChildCount() == 0);
+            tab.setOnClickListener(v -> {
+                for (int i = 0; i < tabs.getChildCount(); i++) tabs.getChildAt(i).setSelected(tabs.getChildAt(i) == v);
+                v.invalidate();
+            });
+            tabs.addView(tab, new LinearLayout.LayoutParams(-2, dp(44)));
+            int side = dp(names.length > 4 ? 5 : names.length > 3 ? 11 : 16);
+            tab.setPadding(side, 0, side, 0);
+        }
+        android.widget.FrameLayout.LayoutParams bottom = new android.widget.FrameLayout.LayoutParams(-2, -2,
+                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        bottom.bottomMargin = dp(12);
+        stage.addView(tabs, bottom);
+        app.loki.extension.LokiGlass.attach(tabs, tabs);
+
+        LinearLayout preview = photosCard();
+        preview.setPadding(dp(8), dp(8), dp(8), dp(8));
+        stage.setClipToOutline(true);
+        stage.setBackground(rounded(background, 14));
+        preview.addView(stage, new LinearLayout.LayoutParams(-1, dp(210)));
+        content.addView(preview);
+        // The preview stays in view while the controls scroll under it.
+        preview.setTranslationZ(dp(2));
+        scroll.setOnScrollChangeListener((v, x, y, oldX, oldY) ->
+                preview.setTranslationY(GLASS.equals(cardPage) ? Math.max(0, y) : 0));
+
+        LinearLayout controls = photosCard();
+        controls.addView(glassSwitch("Liquid Glass bar", app.loki.extension.LokiGlass.ON, tabs));
+        LinearLayout head0 = stripPlain(0, 8, 0, 0);
+        head0.addView(label("While scrolling", 15, ink, true), weightOne());
+        controls.addView(head0);
+        int chosen = app.loki.extension.LokiGlass.whileScrolling(this);
+        String[] choices = {"Stay", "Shrink", "Hide"};
+        TextView[] picks = new TextView[choices.length];
+        for (int c = 0; c < choices.length; c++) {
+            final int choice = c;
+            picks[c] = photosButton(choices[c], c == chosen, () -> {
+                app.loki.extension.LokiGlass.setWhileScrolling(this, choice);
+                refresh();
+            });
+        }
+        controls.addView(photosButtons(picks));
+        controls.addView(photosMuted(chosen == 2 ? "Scroll down and the bar leaves the screen; scroll up to bring it back."
+                : chosen == 1 ? "Scroll down and the bar keeps its icons only; scroll up for the words."
+                : "The bar never changes."));
+        int sliders = app.loki.extension.LokiGlass.SLIDERS.length;
+        for (int at = 0; at < sliders; at++) {
+            // Width and height, listed last, are shown first.
+            final int i = (at + sliders - 2) % sliders;
+            final int index = i;
+            String[] slider = app.loki.extension.LokiGlass.SLIDERS[i];
+            LinearLayout head = stripPlain(0, 10, 0, 0);
+            head.addView(label(slider[1], 14, ink, false), weightOne());
+            int now = app.loki.extension.LokiGlass.value(this, i);
+            TextView shown = label(String.valueOf(now), 13, inkMuted, false);
+            head.addView(shown);
+            controls.addView(head);
+            android.widget.SeekBar bar = new android.widget.SeekBar(this);
+            bar.setMax(Integer.parseInt(slider[3]));
+            bar.setProgress(now);
+            bar.setProgressTintList(android.content.res.ColorStateList.valueOf(accent));
+            bar.setThumbTintList(android.content.res.ColorStateList.valueOf(accent));
+            bar.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(android.widget.SeekBar s, int value, boolean fromUser) {
+                    if (!fromUser) return;
+                    app.loki.extension.LokiGlass.put(SettingsActivity.this, index, value);
+                    shown.setText(String.valueOf(value));
+                    tabs.invalidate();
+                }
+
+                @Override
+                public void onStartTrackingTouch(android.widget.SeekBar s) {
+                }
+
+                @Override
+                public void onStopTrackingTouch(android.widget.SeekBar s) {
+                }
+            });
+            controls.addView(bar, new LinearLayout.LayoutParams(-1, dp(36)));
+        }
+        controls.addView(photosButtons(photosButton("Reset to default", false, () -> {
+            app.loki.extension.LokiGlass.reset(this);
+            refresh();
+        })));
+        content.addView(controls);
+    }
+
+    private View glassSwitch(String name, String key, View bar) {
+        LinearLayout row = stripPlain(0, 6, 0, 6);
+        row.addView(label(name, 15, ink, true), weightOne());
+        Switch toggle = new Switch(this);
+        toggle.setChecked(app.loki.extension.LokiSwitches.get(this, key));
+        toggle.setOnCheckedChangeListener((v, on) -> {
+            app.loki.extension.LokiSwitches.set(this, key, on);
+            bar.invalidate();
+        });
+        row.addView(toggle);
+        return row;
+    }
+
     void openPhotosPage(String which) {
         navigate(() -> cardPage = which);
         app.loki.extension.PhotosFreeMove.start(this);
@@ -1834,7 +1985,7 @@ public class SettingsActivity extends Activity {
             content.addView(top);
             return;
         }
-        top.addView(photosTitle(data.restorable.size() + " to restore", data.checked + " videos checked", inkMuted, false));
+        top.addView(photosTitle(data.restorable.size() + " to restore", data.checked + (data.checked == 1 ? " video checked" : " videos checked"), inkMuted, false));
         top.addView(photosMuted(data.restorable.isEmpty()
                 ? "No video has a smaller copy in your library with its original in Trash."
                 : "These were replaced by a smaller copy, and the original is still in Trash. Restoring deletes "
@@ -1866,6 +2017,8 @@ public class SettingsActivity extends Activity {
         LinearLayout list = photosCard();
         java.text.DateFormat date = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM,
                 java.text.DateFormat.SHORT);
+        // Photos keeps the time the camera showed as if it were UTC.
+        date.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
         for (int i = 0; i < Math.min(videos.size(), 100); i++) {
             app.loki.extension.PhotosDamaged.Video v = videos.get(i);
             list.addView(photosTitle(v.name == null ? "Video" : v.name, null, 0, false));
@@ -1879,7 +2032,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void restoreDamaged(List<app.loki.extension.PhotosDamaged.Video> videos) {
-        ask("Restore " + videos.size() + " originals?")
+        ask("Restore " + videos.size() + (videos.size() == 1 ? " original?" : " originals?"))
                 .setMessage("They come out of Google Photos' Trash. Nothing is deleted.")
                 .setPositiveButton("Restore", (d, w) -> {
                     toast("Restoring\u2026");
