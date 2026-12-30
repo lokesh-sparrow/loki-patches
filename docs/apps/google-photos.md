@@ -5,7 +5,7 @@
 
 [← All apps](../../README.md#apps)&nbsp;&nbsp;•&nbsp;&nbsp;`com.google.android.apps.photos`&nbsp;&nbsp;•&nbsp;&nbsp;[v3.12.2](https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.2)
 
-**🎯 Supported versions:** `8.2.1.1030356022` · `8.4.0.1038368332`
+**🎯 Supported versions:** `8.4.0.1038368332`
 <!-- HEADER_END -->
 
 ## Features

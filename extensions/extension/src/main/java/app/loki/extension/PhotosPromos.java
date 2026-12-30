@@ -19,7 +19,7 @@ public final class PhotosPromos {
      * (storage full, payment failed), plain tips and memories stay.
      */
     public static boolean upsell(Object category) {
-        if (!(category instanceof Enum)) return false;
+        if (!(category instanceof Enum) || !LokiSwitches.hidePromos()) return false;
         switch (((Enum<?>) category).name()) {
             case "MONETIZATION":
             case "GTM":
@@ -34,6 +34,7 @@ public final class PhotosPromos {
 
     /** Hide AI: promos for Ask Photos, Gemini, Remix, photo-to-video, outfits and the other generative tools. */
     public static boolean ai(String id, Object surface) {
+        if (!LokiSwitches.hideAi()) return false;
         if (surface instanceof Enum) {
             String name = ((Enum<?>) surface).name();
             if (name.equals("ASK_PHOTOS") || name.equals("MY_FITS")) return true;
