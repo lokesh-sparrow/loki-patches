@@ -831,6 +831,8 @@ public class SettingsActivity extends Activity {
             drawStorage();
         } else if (PICK.equals(cardPage)) {
             drawPick();
+        } else if (LARGEST.equals(cardPage) || COPIES.equals(cardPage)) {
+            drawSpace();
         } else if (FREE.equals(cardPage)) {
             drawFreeMove();
         } else if ("About".equals(cardPage)) {
@@ -1615,6 +1617,13 @@ public class SettingsActivity extends Activity {
     static final String STORAGE = "Backup & storage";
     static final String PICK = "Make photos free";
     static final String FREE = "Moving to free storage";
+    static final String LARGEST = "Largest files on this phone";
+    static final String COPIES = "Exact duplicates";
+    private app.loki.extension.PhotosSpace.Result spaceData;
+    private boolean spaceLoading;
+    /** Ticked for removal from the phone (by file address). */
+    private final java.util.Set<String> spacePicked = new java.util.LinkedHashSet<>();
+    private int spaceShown = 30;
     /** Picked for Move to free (by dedup key). */
     private final java.util.Set<String> freePicked = new java.util.LinkedHashSet<>();
     private app.loki.extension.PhotosLibrary.Doctor doctorData;
@@ -1630,6 +1639,155 @@ public class SettingsActivity extends Activity {
         if (FREE.equals(which)) return;
         loadPhotos(false);
     }
+
+    private void openSpace(String which) {
+        navigate(() -> cardPage = which);
+        spacePicked.clear();
+        spaceShown = 30;
+        spaceData = null;
+        loadSpace();
+    }
+
+    private void loadSpace() {
+        if (spaceLoading) return;
+        spaceLoading = true;
+        new Thread(() -> {
+            app.loki.extension.PhotosSpace.Result result = app.loki.extension.PhotosSpace.read(getApplicationContext());
+            runOnUiThread(() -> {
+                spaceData = result;
+                spaceLoading = false;
+                // Copies start ticked, the one to keep does not.
+                if (COPIES.equals(cardPage)) {
+                    spacePicked.clear();
+                    for (List<app.loki.extension.PhotosLibrary.Item> group : result.duplicates) {
+                        for (int i = 1; i < group.size(); i++) spacePicked.add(group.get(i).dedupKey);
+                    }
+                }
+                if (!isFinishing() && (LARGEST.equals(cardPage) || COPIES.equals(cardPage))) refresh();
+            });
+        }, "loki-space").start();
+    }
+
+    private void drawSpace() {
+        boolean copies = COPIES.equals(cardPage);
+        content.addView(photosHeader(spaceData == null ? "Reading this phone\u2026" : "On this phone", cardPage));
+        app.loki.extension.PhotosSpace.Result data = spaceData;
+        LinearLayout top = photosCard();
+        if (data == null) {
+            top.addView(photosMuted(copies ? "Comparing files. A large library takes a while." : "Reading file sizes."));
+            content.addView(top);
+            return;
+        }
+        if (data.error != null) {
+            top.addView(photosMuted("Could not read the files: " + data.error));
+            content.addView(top);
+            return;
+        }
+        List<app.loki.extension.PhotosLibrary.Item> items = new ArrayList<>();
+        if (copies) for (List<app.loki.extension.PhotosLibrary.Item> group : data.duplicates) items.addAll(group);
+        else items.addAll(data.largest);
+        long bytes = 0;
+        List<app.loki.extension.PhotosLibrary.Item> picked = new ArrayList<>();
+        for (app.loki.extension.PhotosLibrary.Item item : items) {
+            if (!spacePicked.contains(item.dedupKey)) continue;
+            picked.add(item);
+            bytes += item.bytes;
+        }
+        top.addView(photosTitle(picked.size() + " ticked", app.loki.extension.PhotosLibrary.size(bytes), chargedColor(), false));
+        top.addView(photosMuted(copies
+                ? "These files are the same byte for byte. One of each is kept; the other copies are ticked."
+                : "The biggest photos and videos on this phone."));
+        top.addView(photosMuted("Removed files go to the phone's Trash for 30 days. Google Photos is not changed."));
+        long total = bytes;
+        top.addView(photosButtons(photosButton("Remove " + picked.size() + " from this phone", true,
+                () -> removeFromPhone(picked, data, total))));
+        content.addView(top);
+
+        LinearLayout list = photosCard();
+        if (items.isEmpty()) list.addView(photosMuted(copies ? "No two files are the same." : "No photos or videos found."));
+        int show = Math.min(items.size(), spaceShown);
+        for (int i = 0; i < show; i++) {
+            app.loki.extension.PhotosLibrary.Item item = items.get(i);
+            LinearLayout row = stripPlain(0, 0, 0, 0);
+            android.widget.CheckBox box = new android.widget.CheckBox(this);
+            box.setChecked(spacePicked.contains(item.dedupKey));
+            box.setButtonTintList(ColorStateList.valueOf(accent));
+            row.addView(box);
+            String detail = (data.backedUp.contains(item.dedupKey) ? "Backed up" : "NOT backed up")
+                    + " \u00b7 " + item.folder;
+            row.addView(photosItem(item, detail, app.loki.extension.PhotosLibrary.size(item.bytes)), weightOne());
+            View.OnClickListener toggle = v -> {
+                if (!spacePicked.remove(item.dedupKey)) spacePicked.add(item.dedupKey);
+                refresh();
+            };
+            box.setOnClickListener(toggle);
+            row.getChildAt(1).setOnClickListener(toggle);
+            list.addView(row, wide());
+        }
+        if (items.size() > show) {
+            TextView more = label("Show " + Math.min(30, items.size() - show) + " more", 14, accent, true);
+            more.setPadding(0, dp(8), 0, 0);
+            more.setOnClickListener(v -> {
+                spaceShown += 30;
+                refresh();
+            });
+            list.addView(more);
+        }
+        content.addView(list);
+        List<app.loki.extension.PhotosLibrary.Item> visible = new ArrayList<>(items.subList(0, show));
+        boolean missing = false;
+        for (app.loki.extension.PhotosLibrary.Item item : visible) {
+            if (item.thumb == null && !thumbTried.contains(item.dedupKey)) missing = true;
+        }
+        if (missing) {
+            for (app.loki.extension.PhotosLibrary.Item item : visible) thumbTried.add(item.dedupKey);
+            String page = cardPage;
+            new Thread(() -> {
+                app.loki.extension.PhotosLibrary.thumbs(this, visible, visible.size());
+                runOnUiThread(() -> {
+                    if (page.equals(cardPage)) refresh();
+                });
+            }, "loki-space-thumbs").start();
+        }
+    }
+
+    /** Android asks the user itself; a file Google Photos does not have is named in Loki's own question first. */
+    private void removeFromPhone(List<app.loki.extension.PhotosLibrary.Item> picked,
+            app.loki.extension.PhotosSpace.Result data, long bytes) {
+        if (picked.isEmpty()) {
+            toast("Tick at least one file");
+            return;
+        }
+        if (android.os.Build.VERSION.SDK_INT < 30) {
+            toast("Needs Android 11 or newer");
+            return;
+        }
+        int only = 0;
+        List<android.net.Uri> uris = new ArrayList<>();
+        for (app.loki.extension.PhotosLibrary.Item item : picked) {
+            if (!data.backedUp.contains(item.dedupKey)) only++;
+            uris.add(item.uri);
+        }
+        ask("Remove " + picked.size() + " files?")
+                .setMessage(app.loki.extension.PhotosLibrary.size(bytes) + " goes to the phone's Trash and is deleted after "
+                        + "30 days."
+                        + (only > 0 ? "\n\n" + only + " of them are NOT backed up to Google Photos. After 30 days they are gone."
+                        : ""))
+                .setPositiveButton("Continue", (d, w) -> {
+                    try {
+                        startIntentSenderForResult(android.provider.MediaStore
+                                .createTrashRequest(getContentResolver(), uris, true).getIntentSender(),
+                                SPACE_TRASH, null, 0, 0, 0);
+                    } catch (Throwable error) {
+                        app.loki.extension.LokiLog.note("photos space: trash request failed: " + error);
+                        toast("Android did not allow it");
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private static final int SPACE_TRASH = 7311;
 
     private void loadPhotos(boolean again) {
         if (photosLoading || (!again && doctorData != null && auditData != null)) return;
@@ -1834,7 +1992,13 @@ public class SettingsActivity extends Activity {
         TextView again = label("Refresh", 13, accent, true);
         again.setPadding(dp(8), dp(6), dp(8), dp(6));
         again.setOnClickListener(v -> {
-            loadPhotos(true);
+            if (LARGEST.equals(which) || COPIES.equals(which)) {
+                spacePicked.clear();
+                spaceData = null;
+                loadSpace();
+            } else {
+                loadPhotos(true);
+            }
             refresh();
         });
         row.addView(again);
@@ -1938,6 +2102,8 @@ public class SettingsActivity extends Activity {
         if (failed > 0) phone.addView(photosLine(failedColor(), "Upload failed", String.valueOf(failed), null));
         if (other > 0) phone.addView(photosLine(faint(inkMuted), "Not started", String.valueOf(other), null));
         if (folder > 0) phone.addView(photosLine(faint(inkMuted), "In folders you don't back up", String.valueOf(folder), null));
+        phone.addView(photosButtons(photosButton("Largest files", false, () -> openSpace(LARGEST)),
+                photosButton("Find duplicates", false, () -> openSpace(COPIES))));
         content.addView(phone);
 
         if (d.notBackedUp > 0) drawBackupGroups(d);
@@ -2500,6 +2666,16 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == SPACE_TRASH) {
+            if (resultCode == RESULT_OK) {
+                toast("Moved to the phone's Trash");
+                spacePicked.clear();
+                spaceData = null;
+                loadSpace();
+                refresh();
+            }
+            return;
+        }
         if (requestCode == REQUEST_TRASH_OLD) {
             new Thread(() -> {
                 int n = app.loki.extension.PhotosFreeMove.oldPhoneFilesTrashed(this);
