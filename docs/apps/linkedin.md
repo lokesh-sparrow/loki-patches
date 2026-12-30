@@ -119,3 +119,7 @@ The colors are read when the app is patched, and a few older screens in LinkedIn
 | **Swipe between feeds** | Swipe left and right on the home feed to switch between For you and Network, like on X. |  |
 | **Tap to hide in viewers** | Tap a video or document in full screen to hide the caption and buttons, like photos. |  |
 <!-- PATCHES_END -->
+
+## Liquid Glass (off by default)
+
+The bottom bar floats as glass that blurs and bends the feed behind it, with a gliding selection and a choice of what the bar does while you scroll: stay, shrink to icons, or hide for full screen. Hidden tabs stay hidden. Switches, sliders and a live preview are in Loki Patches > Appearance > Liquid Glass. Blur needs Android 12, the bending edge Android 13.

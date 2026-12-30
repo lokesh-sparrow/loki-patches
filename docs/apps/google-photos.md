@@ -57,3 +57,7 @@ Not without root. The preinstalled Photos is signed by Google and lives in the s
 | **Storage audit (Google Photos)** | Shows what is free or charged in your library and moves charged items you pick to free storage. |  |
 | **Unlimited backup (Pixel XL)** | Backs up original-quality photos for free by reporting the phone as a Pixel XL. Creations Google makes on its servers still use your storage. |  |
 <!-- PATCHES_END -->
+
+## Liquid Glass (off by default)
+
+The bottom bar as glass that blurs and bends the photos behind it, with a gliding selection and a choice of what the bar does while you scroll: stay, shrink to icons, or hide for full screen. Switches, sliders and a live preview are in Loki Patches > Appearance > Liquid Glass. Blur needs Android 12, the bending edge Android 13. On wide screens Photos has a side rail instead of the bar, so there is nothing to change there.

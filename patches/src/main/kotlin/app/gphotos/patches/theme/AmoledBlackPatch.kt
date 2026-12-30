@@ -31,7 +31,7 @@ val photosAmoledBlackPatch = resourcePatch(
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_GPHOTOS)
-    category("Interface")
+    category("Appearance")
     dependsOn(
         app.loki.patches.universal.menuPatch,
         app.loki.patches.universal.menuFlagPatch("app.loki.menu.photosamoled"),

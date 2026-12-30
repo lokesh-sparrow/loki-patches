@@ -55,3 +55,7 @@ Yes. Sign in with your e-mail and password, or with Google through MicroG-RE.
 | **Material You (Splitwise)** | The dark theme takes the neutral colours of your wallpaper instead of its own greys. Switch in Loki Patches > Appearance. Android 12 and newer. |  |
 | **Remove analytics and crash reporting** | Turns off Firebase Analytics, Crashlytics and the advertising-ID collection the app declares in its manifest. |  |
 <!-- PATCHES_END -->
+
+## Liquid Glass (off by default)
+
+The bottom bar floats as glass that blurs and bends what scrolls behind it, with a gliding selection and a choice of what the bar does while you scroll: stay, shrink to icons, or hide for full screen. Switches, sliders and a live preview are in Loki Patches > Appearance > Liquid Glass. Blur needs Android 12, the bending edge Android 13.
