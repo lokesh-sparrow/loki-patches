@@ -11,6 +11,11 @@ make everyday apps work the way you want.
 
 **Every patched app gets the same Loki Patches menu.**
 
+> [!IMPORTANT]
+> **Used "Make them free" in Google Photos on 3.12.2 or earlier?**
+> [Get your original videos back](https://lokesh-sparrow.github.io/loki-patches/recover-videos/): video and steps.
+> Do not empty Trash.
+
 <br/>
 
 [![Latest release](https://img.shields.io/github/v/release/lokesh-sparrow/loki-patches?sort=semver&style=for-the-badge&label=release&labelColor=0d1117&color=22d3ee)](https://github.com/lokesh-sparrow/loki-patches/releases/latest)
