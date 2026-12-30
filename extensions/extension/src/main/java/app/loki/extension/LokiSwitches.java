@@ -166,6 +166,9 @@ public final class LokiSwitches {
 
             @Override
             public void onActivityCreated(Activity activity, Bundle state) {
+                // A screen that sets its own theme in onCreate (a group or friend page) paints its greys over the
+                // overlay again. This runs inside super.onCreate, after that and before the screen is built.
+                onActivityPreCreated(activity, state);
             }
 
             @Override

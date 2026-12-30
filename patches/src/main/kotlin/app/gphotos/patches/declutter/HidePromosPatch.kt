@@ -20,7 +20,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstructio
 val photosHidePromosPatch = bytecodePatch(
     name = "Hide promos (Google Photos)",
     description = "Hides Google One storage offers, backup nags, print offers and \"try this\" promos.",
-    default = true,
+    default = false,
 ) {
     compatibleWith(COMPATIBILITY_GPHOTOS)
     category("Interface")
