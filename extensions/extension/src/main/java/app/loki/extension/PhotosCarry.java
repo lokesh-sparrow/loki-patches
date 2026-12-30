@@ -59,7 +59,9 @@ final class PhotosCarry {
             // An item in an album has one more row, with the album as its collection.
             try (Cursor c = db.rawQuery("SELECT DISTINCT a.collection_media_key, COALESCE(a.title_text, a.title) "
                     + "FROM remote_media r JOIN collections a ON a.collection_media_key = r.collection_id "
-                    + "WHERE r.dedup_key = ?", new String[]{oldKey})) {
+                    // Own albums only (type 1, never a shared one): adding to a shared album would publish the item.
+                    + "WHERE r.dedup_key = ? AND a.type = 1 AND a.collection_media_key NOT IN "
+                    + "(SELECT media_key FROM envelopes WHERE media_key IS NOT NULL)", new String[]{oldKey})) {
                 while (c.moveToNext()) albums.add(new String[]{c.getString(0), c.getString(1)});
             }
             // The new copy's own row in the library, not one it has in an album.
@@ -69,7 +71,7 @@ final class PhotosCarry {
             }
         } catch (Throwable error) {
             LokiLog.note("photos carry: could not read the old copy: " + error);
-            return "";
+            return ". Favourite, archive and albums could not be checked";
         }
 
         for (String[] album : albums) {

@@ -56,7 +56,7 @@ val photosHideAiPatch = bytecodePatch(
 ) {
     compatibleWith(COMPATIBILITY_GPHOTOS)
     category("Interface")
-    dependsOn(menuPatch)
+    dependsOn(menuPatch, app.loki.patches.universal.menuFlagPatch("app.loki.menu.photosai"))
 
     execute {
         val anchors = methodsUsing(setOf(ASK_PHOTOS_AVAILABILITY, ASK_PHOTOS_SETTINGS, MAGIC_EDITOR_OFF) + TOOL_KEYS)
