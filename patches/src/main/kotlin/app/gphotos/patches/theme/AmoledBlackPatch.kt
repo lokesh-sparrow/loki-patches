@@ -32,6 +32,10 @@ val photosAmoledBlackPatch = resourcePatch(
 ) {
     compatibleWith(COMPATIBILITY_GPHOTOS)
     category("Interface")
+    dependsOn(
+        app.loki.patches.universal.menuPatch,
+        app.loki.patches.universal.menuFlagPatch("app.loki.menu.photosamoled"),
+    )
 
     execute {
         val directories = get("res").listFiles { file -> file.isDirectory && file.name.startsWith("values") }

@@ -16,6 +16,10 @@
 | 📷 **Real camera folder** | Only `DCIM/Camera` counts as Camera. Screenshots and other apps' DCIM folders become ordinary folders you choose in Photos › Backup › Backup device folders. |
 | 🔑 **Google sign-in** | Sign-in and notifications go through MicroG-RE; the "This device isn't Play Protect certified" screen is never shown. |
 | 👯 **Next to the original** | Installs as `com.google.android.apps.photos.loki` beside the preinstalled Photos; nothing has to be uninstalled. |
+| 📦 **Move to free storage** | Photos already using your storage are uploaded again as free copies. Favourites, archive and your own albums go with them; shared albums, descriptions and people tags do not. |
+| 🧹 **Free up space** | See the largest files on the phone and exact duplicates. Removed files go to the phone's Trash for 30 days. |
+| 🙈 **Hide AI and promos** | Optional patches that hide AI buttons, storage upsells and promo banners. |
+| 🌑 **AMOLED black** | Optional pure black dark theme. |
 
 **Where Loki Patches lives:** the account menu - tap your avatar in the top right.
 

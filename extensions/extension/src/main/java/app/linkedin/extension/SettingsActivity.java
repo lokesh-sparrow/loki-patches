@@ -1651,6 +1651,7 @@ public class SettingsActivity extends Activity {
     private void loadSpace() {
         if (spaceLoading) return;
         spaceLoading = true;
+        thumbTried.clear();
         new Thread(() -> {
             app.loki.extension.PhotosSpace.Result result = app.loki.extension.PhotosSpace.read(getApplicationContext());
             runOnUiThread(() -> {
@@ -1768,9 +1769,19 @@ public class SettingsActivity extends Activity {
             if (!data.backedUp.contains(item.dedupKey)) only++;
             uris.add(item.uri);
         }
+        int allCopies = 0;
+        if (COPIES.equals(cardPage)) {
+            for (List<app.loki.extension.PhotosLibrary.Item> group : data.duplicates) {
+                boolean every = true;
+                for (app.loki.extension.PhotosLibrary.Item item : group) every &= spacePicked.contains(item.dedupKey);
+                if (every) allCopies++;
+            }
+        }
         ask("Remove " + picked.size() + " files?")
                 .setMessage(app.loki.extension.PhotosLibrary.size(bytes) + " goes to the phone's Trash and is deleted after "
                         + "30 days."
+                        + (allCopies > 0 ? "\n\nFor " + allCopies + " of them EVERY copy is ticked: none stays on the phone."
+                        : "")
                         + (only > 0 ? "\n\n" + only + " of them are NOT backed up to Google Photos. After 30 days they are gone."
                         : ""))
                 .setPositiveButton("Continue", (d, w) -> {

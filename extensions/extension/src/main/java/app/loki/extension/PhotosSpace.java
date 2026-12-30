@@ -93,7 +93,10 @@ public final class PhotosSpace {
             try (SQLiteDatabase db = SQLiteDatabase.openDatabase(file.getAbsolutePath(), null,
                     SQLiteDatabase.OPEN_READONLY | SQLiteDatabase.ENABLE_WRITE_AHEAD_LOGGING);
                  Cursor c = db.rawQuery("SELECT content_uri FROM local_media WHERE dedup_key IN (SELECT dedup_key FROM "
-                         + "remote_media WHERE COALESCE(trash_timestamp, 0) = 0)", null)) {
+                         + "remote_media WHERE COALESCE(trash_timestamp, 0) = 0 "
+                         // Someone else's copy in a shared album is not the user's backup.
+                         + "AND COALESCE(collection_id, '') NOT IN (SELECT media_key FROM envelopes "
+                         + "WHERE media_key IS NOT NULL))", null)) {
                 while (c.moveToNext()) {
                     if (!c.isNull(0)) out.add(Uri.parse(c.getString(0)).getLastPathSegment());
                 }

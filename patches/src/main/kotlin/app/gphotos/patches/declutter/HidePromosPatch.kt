@@ -24,7 +24,7 @@ val photosHidePromosPatch = bytecodePatch(
 ) {
     compatibleWith(COMPATIBILITY_GPHOTOS)
     category("Interface")
-    dependsOn(menuPatch)
+    dependsOn(menuPatch, app.loki.patches.universal.menuFlagPatch("app.loki.menu.photospromos"))
 
     execute {
         // 1. Feature promos by category: paid offers (Google One storage, winback), launches ("try" cards, Create
