@@ -10,11 +10,14 @@ import app.gphotos.patches.shared.Constants.COMPATIBILITY_GPHOTOS
 import app.loki.patches.universal.menuPatch
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.resource.ResourceType
 import app.morphe.patcher.resource.resourceId
+import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 
 @Suppress("unused")
 val photosHidePromosPatch = bytecodePatch(
@@ -52,8 +55,14 @@ val photosHidePromosPatch = bytecodePatch(
         }
         val (cardClass, cardMethod) = cards.singleOrNull() ?: throw PatchException("account menu storage card: expected one model builder, found ${cards.size}")
         mutableClassDefBy(cardClass).methods.single { it.name == cardMethod && it.parameterTypes.isEmpty() }.apply {
-            if (implementation!!.registerCount < 1) throw PatchException("storage card builder has no free register")
-            addInstructions(0, "const/4 v0, 0x0\nreturn-object v0")
+            val type = returnType
+            val returns = implementation!!.instructions.withIndex().filter { it.value.opcode == Opcode.RETURN_OBJECT }.map { it.index }
+            if (returns.isEmpty()) throw PatchException("storage card builder no longer returns its model")
+            for (index in returns.reversed()) {
+                val model = (implementation!!.instructions[index] as OneRegisterInstruction).registerA
+                replaceInstruction(index, "invoke-static/range { v$model .. v$model }, Lapp/loki/extension/LokiSwitches;->storageCard(Ljava/lang/Object;)Ljava/lang/Object;")
+                addInstructions(index + 1, "move-result-object v$model\ncheck-cast v$model, $type\nreturn-object v$model")
+            }
         }
     }
 }

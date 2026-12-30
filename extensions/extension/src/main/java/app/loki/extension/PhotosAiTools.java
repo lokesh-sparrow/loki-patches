@@ -21,7 +21,7 @@ public final class PhotosAiTools {
      * and the tab's own tool list has none either.
      */
     public static boolean aiAction(Object action) {
-        if (!(action instanceof Enum)) return false;
+        if (!(action instanceof Enum) || !LokiSwitches.hideAi()) return false;
         switch (((Enum<?>) action).name()) {
             case "LAUNCH_PHOTO_REMIX":
             case "LAUNCH_VIDEO_REMIX":
@@ -43,6 +43,7 @@ public final class PhotosAiTools {
     public static List<Object> withoutAi(List<?> tools, String titles) {
         List<Object> kept = new ArrayList<>();
         if (tools == null) return kept;
+        if (!LokiSwitches.hideAi()) return new ArrayList<>(tools);
         String[] parts = titles.split(",");
         int[] ids = new int[parts.length];
         for (int i = 0; i < parts.length; i++) ids[i] = Integer.parseInt(parts[i]);

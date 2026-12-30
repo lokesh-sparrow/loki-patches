@@ -835,6 +835,8 @@ public class SettingsActivity extends Activity {
             drawSpace();
         } else if (FREE.equals(cardPage)) {
             drawFreeMove();
+        } else if (DAMAGED.equals(cardPage)) {
+            drawDamaged();
         } else if ("About".equals(cardPage)) {
             drawAbout();
         } else if ("Credits".equals(cardPage)) {
@@ -1800,6 +1802,101 @@ public class SettingsActivity extends Activity {
 
     private static final int SPACE_TRASH = 7311;
 
+    static final String DAMAGED = "Damaged videos";
+    private app.loki.extension.PhotosDamaged.Result damagedData;
+    private boolean damagedLoading;
+
+    private void loadDamaged() {
+        if (damagedLoading) return;
+        damagedLoading = true;
+        new Thread(() -> {
+            app.loki.extension.PhotosDamaged.Result result =
+                    app.loki.extension.PhotosDamaged.read(getApplicationContext());
+            runOnUiThread(() -> {
+                damagedData = result;
+                damagedLoading = false;
+                if (!isFinishing() && DAMAGED.equals(cardPage)) refresh();
+            });
+        }, "loki-damaged").start();
+    }
+
+    private void drawDamaged() {
+        app.loki.extension.PhotosDamaged.Result data = damagedData;
+        LinearLayout top = photosCard();
+        if (data == null) {
+            loadDamaged();
+            top.addView(photosMuted("Checking your videos\u2026"));
+            content.addView(top);
+            return;
+        }
+        if (data.error != null) {
+            top.addView(photosMuted("Could not check: " + data.error));
+            content.addView(top);
+            return;
+        }
+        top.addView(photosTitle(data.restorable.size() + " to restore", data.checked + " videos checked", inkMuted, false));
+        top.addView(photosMuted(data.restorable.isEmpty()
+                ? "No video has a smaller copy in your library with its original in Trash."
+                : "These were replaced by a smaller copy, and the original is still in Trash. Restoring deletes "
+                        + "nothing: you then have both, and the small copy is yours to delete. Restored originals count "
+                        + "against your storage again."));
+        if (!data.restorable.isEmpty()) {
+            top.addView(photosButtons(photosButton("Restore " + data.restorable.size() + (data.restorable.size() == 1 ? " original" : " originals"), true,
+                    () -> restoreDamaged(new ArrayList<>(data.restorable)))));
+        }
+        content.addView(top);
+        if (data.restored > 0) {
+            LinearLayout back = photosCard();
+            back.addView(photosMuted(data.restored + (data.restored == 1 ? " small copy has" : " small copies have")
+                    + " the original back in your library. You can delete the small one in Photos."));
+            content.addView(back);
+        }
+        if (!data.restorable.isEmpty()) content.addView(damagedList(data.restorable, true));
+        if (!data.small.isEmpty()) {
+            LinearLayout note = photosCard();
+            note.addView(photosTitle(data.small.size() + " to check yourself", null, 0, false));
+            note.addView(photosMuted("Small videos uploaded recently with no original in Trash. Some were always this "
+                    + "small. If one should be sharper, upload it again from a phone or computer that still has it."));
+            content.addView(note);
+            content.addView(damagedList(data.small, false));
+        }
+    }
+
+    private View damagedList(List<app.loki.extension.PhotosDamaged.Video> videos, boolean withOriginal) {
+        LinearLayout list = photosCard();
+        java.text.DateFormat date = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM,
+                java.text.DateFormat.SHORT);
+        for (int i = 0; i < Math.min(videos.size(), 100); i++) {
+            app.loki.extension.PhotosDamaged.Video v = videos.get(i);
+            list.addView(photosTitle(v.name == null ? "Video" : v.name, null, 0, false));
+            list.addView(photosMuted(date.format(new java.util.Date(v.takenAt)) + " \u00b7 now " + v.width + "\u00d7"
+                    + v.height + ", " + app.loki.extension.PhotosLibrary.size(v.bytes)
+                    + (withOriginal ? " \u00b7 original " + v.originalWidth + "\u00d7" + v.originalHeight + ", "
+                    + app.loki.extension.PhotosLibrary.size(v.originalBytes) : "")));
+        }
+        if (videos.size() > 100) list.addView(photosMuted("and " + (videos.size() - 100) + " more"));
+        return list;
+    }
+
+    private void restoreDamaged(List<app.loki.extension.PhotosDamaged.Video> videos) {
+        ask("Restore " + videos.size() + " originals?")
+                .setMessage("They come out of Google Photos' Trash. Nothing is deleted.")
+                .setPositiveButton("Restore", (d, w) -> {
+                    toast("Restoring\u2026");
+                    new Thread(() -> {
+                        int done = app.loki.extension.PhotosDamaged.restore(getApplicationContext(), videos);
+                        runOnUiThread(() -> {
+                            toast(done == videos.size() ? "Restored " + done
+                                    : "Restored " + done + " of " + videos.size() + ". Restore the rest in Trash.");
+                            damagedData = null;
+                            if (!isFinishing() && DAMAGED.equals(cardPage)) refresh();
+                        });
+                    }, "loki-restore").start();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
     private void loadPhotos(boolean again) {
         if (photosLoading || (!again && doctorData != null && auditData != null)) return;
         photosLoading = true;
@@ -2116,6 +2213,16 @@ public class SettingsActivity extends Activity {
         phone.addView(photosButtons(photosButton("Largest files", false, () -> openSpace(LARGEST)),
                 photosButton("Find duplicates", false, () -> openSpace(COPIES))));
         content.addView(phone);
+
+        LinearLayout damaged = photosCard();
+        damaged.addView(photosTitle("Videos moved to free storage", null, 0, false));
+        damaged.addView(photosMuted("Versions up to 3.12.2 could replace a video that was only in Google Photos with a "
+                + "low-quality copy. Check yours, and put originals back from Trash."));
+        damaged.addView(photosButtons(photosButton("Find damaged videos", true, () -> {
+            damagedData = null;
+            navigate(() -> cardPage = DAMAGED);
+        })));
+        content.addView(damaged);
 
         if (d.notBackedUp > 0) drawBackupGroups(d);
         photosFooter(null, STORAGE, d.report() + "\n\n" + a.report());

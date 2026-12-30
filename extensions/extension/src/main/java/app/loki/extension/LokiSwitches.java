@@ -49,6 +49,38 @@ public final class LokiSwitches {
         }
     }
 
+    // region Google Photos
+
+    static final String PHOTOS_AI = "photos_hide_ai";
+    static final String PHOTOS_PROMOS = "photos_hide_promos";
+
+    /** Asked by Photos' patched code: hide the AI tools? */
+    public static boolean hideAi() {
+        return imoOn(PHOTOS_AI);
+    }
+
+    /** Asked by Photos' patched code: hide offers and nags? */
+    public static boolean hidePromos() {
+        return imoOn(PHOTOS_PROMOS);
+    }
+
+    /** Ask Photos' "ready" flag as Photos computed it, or not ready while the AI tools are hidden. */
+    public static boolean askReady(boolean ready) {
+        return !hideAi() && ready;
+    }
+
+    /** Ask Photos' entry point state, or INELIGIBLE (1) while the AI tools are hidden. */
+    public static int askState(int state) {
+        return hideAi() ? 1 : state;
+    }
+
+    /** The account menu's storage card as Photos built it, or none while promos are hidden. */
+    public static Object storageCard(Object model) {
+        return hidePromos() ? null : model;
+    }
+
+    // endregion
+
     // region IMO
 
     static final String IMO_VOICE = "imo_hide_voice";

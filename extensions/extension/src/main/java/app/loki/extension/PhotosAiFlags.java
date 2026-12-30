@@ -12,13 +12,21 @@ import java.util.function.BooleanSupplier;
 public final class PhotosAiFlags {
     private PhotosAiFlags() {}
 
-    /** A switch that is always on (Hide AI: Photos' own "Magic Editor off" switch). */
-    public static final BooleanSupplier ON = new On();
+    /** Photos' own "Magic Editor off" switch: on while Hide AI is, else whatever Photos would have said. */
+    public static BooleanSupplier editorOff(BooleanSupplier photos) {
+        return new EditorOff(photos);
+    }
 
-    private static final class On implements BooleanSupplier {
+    private static final class EditorOff implements BooleanSupplier {
+        private final BooleanSupplier photos;
+
+        EditorOff(BooleanSupplier photos) {
+            this.photos = photos;
+        }
+
         @Override
         public boolean getAsBoolean() {
-            return true;
+            return LokiSwitches.hideAi() || photos.getAsBoolean();
         }
     }
 }

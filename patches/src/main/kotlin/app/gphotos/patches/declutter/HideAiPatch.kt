@@ -9,8 +9,8 @@ package app.gphotos.patches.declutter
 import app.gphotos.patches.shared.Constants.COMPATIBILITY_GPHOTOS
 import app.loki.patches.universal.menuPatch
 
-import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
@@ -68,7 +68,17 @@ val photosHideAiPatch = bytecodePatch(
         if (getters.size < 4 || getters.map { it.type }.toSet().size != 1 || getters.any { it.method.returnType != "Z" }) {
             throw PatchException("Ask Photos availability store changed: ${getters.size} getters")
         }
-        for (getter in getters) mutable(getter).addInstructions(0, "const/4 v0, 0x0\nreturn v0")
+        for (getter in getters) mutable(getter).apply {
+            // The answer is filtered at each return: a method without locals has no register to spare at its
+            // start. The return is replaced, not preceded, so jumps to it pass through the switch too.
+            val returns = implementation!!.instructions.withIndex().filter { it.value.opcode == Opcode.RETURN }.map { it.index }
+            if (returns.isEmpty()) throw PatchException("Ask Photos getter no longer returns a value")
+            for (index in returns.reversed()) {
+                val answer = (implementation!!.instructions[index] as OneRegisterInstruction).registerA
+                replaceInstruction(index, "invoke-static/range { v$answer .. v$answer }, Lapp/loki/extension/LokiSwitches;->askReady(Z)Z")
+                addInstructions(index + 1, "move-result v$answer\nreturn v$answer")
+            }
+        }
 
         //    Its feature settings say "not ready" and "INELIGIBLE" (1) whatever was computed.
         val settings = anchors.single(ASK_PHOTOS_SETTINGS, "Ask Photos feature settings").classDef
@@ -77,8 +87,18 @@ val photosHideAiPatch = bytecodePatch(
         }
         mutableClassDefBy(settings.type).methods.singleOrNull {
             it.name == "<init>" && it.parameterTypes.map(CharSequence::toString) == listOf("Z", "I", "Ljava/util/List;")
-        }?.addInstructions(0, "const/4 p1, 0x0\nconst/4 p2, 0x1")
-            ?: throw PatchException("Ask Photos feature settings no longer have a (ready, state, actions) constructor")
+        }?.apply {
+            // Both values pass through the switch, so no spare register is needed.
+            addInstructionsWithLabels(
+                0,
+                """
+                    invoke-static { p1 }, Lapp/loki/extension/LokiSwitches;->askReady(Z)Z
+                    move-result p1
+                    invoke-static { p2 }, Lapp/loki/extension/LokiSwitches;->askState(I)I
+                    move-result p2
+                """,
+            )
+        } ?: throw PatchException("Ask Photos feature settings no longer have a (ready, state, actions) constructor")
 
         // 2. The Create tab: Photos tells Google's server which tools it can open, and the server sends cards
         //    for those; the generative ones are no longer offered, so the tab has no Remix, video remix, photo to
@@ -152,7 +172,13 @@ val photosHideAiPatch = bytecodePatch(
                 code[i].opcode == Opcode.INVOKE_VIRTUAL && ref?.parameterTypes?.map(CharSequence::toString) == listOf(BOOLEAN_SUPPLIER)
             }?.takeIf { it - at < 12 } ?: throw PatchException("Magic Editor switch no longer takes its value from a BooleanSupplier")
             val supplier = (code[call] as FiveRegisterInstruction).registerD
-            addInstruction(call, "sget-object v$supplier, Lapp/loki/extension/PhotosAiFlags;->ON:$BOOLEAN_SUPPLIER")
+            addInstructions(
+                call,
+                """
+                    invoke-static { v$supplier }, Lapp/loki/extension/PhotosAiFlags;->editorOff($BOOLEAN_SUPPLIER)$BOOLEAN_SUPPLIER
+                    move-result-object v$supplier
+                """,
+            )
         }
 
         // 4. Promos for Ask Photos, Gemini and the generative tools (tooltips, half sheets, banners).
