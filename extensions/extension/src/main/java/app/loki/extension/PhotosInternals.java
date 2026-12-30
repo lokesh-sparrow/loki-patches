@@ -139,7 +139,7 @@ public final class PhotosInternals {
     // ---- tasks ------------------------------------------------------------------------------------------------
 
     /** Runs the task's body (its one (Context) method that returns Photos' TaskResult) and returns true on 200. */
-    private static boolean run(Context context, Object task) throws Exception {
+    static boolean run(Context context, Object task) throws Exception {
         Method body = null;
         for (Class<?> c = task.getClass(); c != null && body == null; c = c.getSuperclass()) {
             for (Method m : c.getDeclaredMethods()) {
