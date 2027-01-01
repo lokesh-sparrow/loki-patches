@@ -52,7 +52,7 @@ Not without root. The preinstalled Photos is signed by Google and lives in the s
 | **Backup doctor (Google Photos)** | Lists every photo and video on the phone that is not backed up and why, with Retry and Back up now. |  |
 | **Clean shares (Google Photos)** | Photos you share go out without location and camera details, like MIUI's share. Your originals are not changed. |  |
 | **GmsCore support (Google Photos)** | Google sign-in and backup work through MicroG-RE instead of Google Play services. Needs MicroG-RE 8 or newer, signed in to the same account. |  |
-| **Hide AI (Google Photos)** | Hides Ask Photos, Gemini, Help me edit, Magic Editor, Remix and the other generative tools. |  |
+| **Hide AI (Google Photos)** | Hides Ask Photos, Gemini, Help me edit, Remix and the other generative tools. |  |
 | **Hide promos (Google Photos)** | Hides Google One storage offers, backup nags, print offers and "try this" promos. |  |
 | **Install next to the original (Google Photos)** | Installs as a separate app next to the original Photos. Needs GmsCore support to sign in; turn backup off in the original Photos. |  |
 | **Liquid Glass (Google Photos)** | The bottom bar as glass that blurs and bends the photos behind it, shrinks on scroll, with sliders. |  |
