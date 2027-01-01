@@ -328,6 +328,8 @@ com.google.android.gms.matchstick.lighter.service
     START
 com.google.android.gms.mdm.services.DeviceManagerApiService
     START
+com.google.android.gms.mdisync.service
+    START
 com.google.android.gms.mdm.services
     START
 com.google.android.gms.mdns.service
