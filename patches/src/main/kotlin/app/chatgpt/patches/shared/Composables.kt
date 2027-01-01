@@ -75,10 +75,10 @@ internal fun BytecodePatchContext.hideComposables(switch: String, vararg composa
             ExternalLabel("loki_keep", method.getInstruction(0)),
         )
     }
-    println("chatgpt composables: hidden: " + hits.joinToString { it.first.tag })
+    java.util.logging.Logger.getLogger("Loki").info("chatgpt composables: hidden: " + hits.joinToString { it.first.tag })
     if (hits.isEmpty()) throw PatchException("ChatGPT: none of the composables were found (${missing.joinToString()})")
     if (missing.isNotEmpty()) {
-        println("chatgpt composables: not in this build: " + missing.joinToString())
+        java.util.logging.Logger.getLogger("Loki").warning("chatgpt composables: not in this build: " + missing.joinToString())
     }
 }
 
