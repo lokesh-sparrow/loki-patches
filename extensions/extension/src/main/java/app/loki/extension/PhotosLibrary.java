@@ -206,6 +206,8 @@ public final class PhotosLibrary {
         public Bitmap thumb;
         /** Google's id for the cloud copy (remote_media.media_key); null when unknown. */
         public String mediaKey;
+        /** Google's address of the picture, for a video its still (remote_media.remote_url); null when unknown. */
+        public String pictureUrl;
         public String mime;
 
         /**
@@ -216,9 +218,23 @@ public final class PhotosLibrary {
         public Uri cloudUri(Context context, String size) {
             if (mediaKey == null) return null;
             String type = mime == null || mime.isEmpty() ? (video ? "video/mp4" : "image/jpeg") : mime;
+            return provided(context, video ? "2" : "1", "mediakey:/" + mediaKey, size, type);
+        }
+
+        /**
+         * A picture to show for the item. For a video, "SMALL" is a small version of the video itself: a big download
+         * and not a picture. Its still has an address of its own, which Photos loads as a picture, signed in.
+         */
+        Uri pictureUri(Context context) {
+            if (!video) return cloudUri(context, "SMALL");
+            return pictureUrl == null || !pictureUrl.startsWith("https://") ? null
+                    : provided(context, "1", pictureUrl, "SMALL", "image/jpeg");
+        }
+
+        private Uri provided(Context context, String kind, String what, String size, String type) {
             return new Uri.Builder().scheme("content").authority(context.getPackageName() + ".contentprovider")
-                    .appendPath(Integer.toString(account)).appendPath(video ? "2" : "1")
-                    .appendPath("mediakey:/" + mediaKey).appendPath(size).appendPath("NONE").appendPath(type)
+                    .appendPath(Integer.toString(account)).appendPath(kind)
+                    .appendPath(what).appendPath(size).appendPath("NONE").appendPath(type)
                     .appendPath(Integer.toString((int) (Math.random() * Integer.MAX_VALUE))).build();
         }
 
@@ -228,44 +244,58 @@ public final class PhotosLibrary {
     }
 
     /** Small thumbnails for the rows that are shown; MediaStore makes them, so it is fast and needs no decoding here. */
-    private static final java.util.concurrent.ExecutorService CLOUD_THUMBS = java.util.concurrent.Executors.newFixedThreadPool(2, r -> {
+    private static final java.util.concurrent.ExecutorService CLOUD_THUMBS = java.util.concurrent.Executors.newFixedThreadPool(4, r -> {
         Thread thread = new Thread(r, "loki-photos-cloud-thumb");
         thread.setDaemon(true);
         return thread;
     });
+    private static final int THUMB = 144;
 
-    /** A thumbnail from Google through Photos' provider; gives up after 8 seconds so a page never waits on it. */
-    private static Bitmap cloudThumb(Context context, Item item) {
-        java.util.concurrent.Future<Bitmap> job = CLOUD_THUMBS.submit(() -> {
-            try (java.io.InputStream in = context.getContentResolver().openInputStream(item.cloudUri(context, "SMALL"))) {
-                android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
-                o.inSampleSize = 2;
-                return android.graphics.BitmapFactory.decodeStream(in, null, o);
-            }
-        });
-        try {
-            return job.get(8, java.util.concurrent.TimeUnit.SECONDS);
-        } catch (Throwable error) {
-            job.cancel(true);
-            return null;
+    /** A picture from Google through Photos' provider, made small while reading: a video's still comes in full size. */
+    private static Bitmap cloudThumb(Context context, Item item) throws java.io.IOException {
+        Uri picture = item.pictureUri(context);
+        if (picture == null) return null;
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        try (java.io.InputStream in = context.getContentResolver().openInputStream(picture)) {
+            if (in == null) return null;
+            byte[] buffer = new byte[1 << 16];
+            int n;
+            while ((n = in.read(buffer)) > 0) bytes.write(buffer, 0, n);
         }
+        byte[] data = bytes.toByteArray();
+        android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        android.graphics.BitmapFactory.decodeByteArray(data, 0, data.length, o);
+        o.inJustDecodeBounds = false;
+        o.inSampleSize = 1;
+        while (Math.min(o.outWidth, o.outHeight) / (o.inSampleSize * 2) >= THUMB) o.inSampleSize *= 2;
+        return android.graphics.BitmapFactory.decodeByteArray(data, 0, data.length, o);
     }
 
+    /** Fills in the missing pictures. Those from Google load side by side; one that takes too long is left out. */
     public static void thumbs(Context context, List<Item> items, int max) {
         if (Build.VERSION.SDK_INT < 29) return;
         int done = 0;
+        Map<Item, java.util.concurrent.Future<Bitmap>> cloud = new LinkedHashMap<>();
         for (Item item : items) {
             if (done >= max) break;
             if (item.thumb != null || (item.uri == null && item.mediaKey == null)) continue;
             try {
                 if (item.uri != null) {
-                    item.thumb = context.getContentResolver().loadThumbnail(item.uri, new Size(144, 144), null);
+                    item.thumb = context.getContentResolver().loadThumbnail(item.uri, new Size(THUMB, THUMB), null);
                 } else {
-                    item.thumb = cloudThumb(context, item);
+                    cloud.put(item, CLOUD_THUMBS.submit(() -> cloudThumb(context, item)));
                 }
             } catch (Throwable ignored) {
             }
             done++;
+        }
+        for (Map.Entry<Item, java.util.concurrent.Future<Bitmap>> e : cloud.entrySet()) {
+            try {
+                e.getKey().thumb = e.getValue().get(8, java.util.concurrent.TimeUnit.SECONDS);
+            } catch (Throwable error) {
+                e.getValue().cancel(true);
+            }
         }
     }
 
@@ -613,6 +643,7 @@ public final class PhotosLibrary {
         String folder;
         Uri uri;
         String mediaKey;
+        String pictureUrl;
         String mime;
         /** The file name Google has for it. */
         String name;
@@ -652,7 +683,8 @@ public final class PhotosLibrary {
                             + (remote.contains("mime_type") ? "mime_type" : "''") + "), MAX("
                             + (remote.contains("media_key") ? "media_key" : "NULL") + "), MAX("
                             + (remote.contains("type") ? "type" : "NULL") + "), MAX("
-                            + (remote.contains("filename") ? "filename" : "NULL") + ") FROM remote_media" + where
+                            + (remote.contains("filename") ? "filename" : "NULL") + "), MAX("
+                            + (remote.contains("remote_url") ? "remote_url" : "NULL") + ") FROM remote_media" + where
                             + " GROUP BY dedup_key", null)) {
                         while (c.moveToNext()) {
                             Raw raw = new Raw();
@@ -665,6 +697,7 @@ public final class PhotosLibrary {
                             raw.mime = mime;
                             raw.name = c.isNull(6) ? null : c.getString(6);
                             raw.mediaKey = c.isNull(4) ? null : c.getString(4);
+                            raw.pictureUrl = c.isNull(7) ? null : c.getString(7);
                             String[] here = onPhone.get(raw.dedup);
                             if (here != null) {
                                 raw.local = here[0] == null ? null : stored.get(here[0]);
@@ -729,6 +762,7 @@ public final class PhotosLibrary {
                     item.folder = folder;
                     item.uri = here ? raw.uri : null;
                     item.mediaKey = raw.mediaKey;
+                    item.pictureUrl = raw.pictureUrl;
                     item.mime = raw.mime;
                     item.name = here && raw.local.name != null ? raw.local.name
                             : raw.name != null && raw.name.lastIndexOf('.') > 0 ? raw.name

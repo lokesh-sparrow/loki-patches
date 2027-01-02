@@ -16,10 +16,12 @@ public final class PhotosPromos {
     /**
      * Hide promos: offers and nags -- Google One and other paid offers, "try this" launches, "turn on" asks for
      * free features, backup nags and Google's in-app messages. Privacy and legal notices, broken-state warnings
-     * (storage full, payment failed), plain tips and memories stay.
+     * (storage full, payment failed), plain tips and memories stay. So does the backup status that pulling the home
+     * screen down shows: Photos files it with the backup nags, but it only says how the backup is doing.
      */
-    public static boolean upsell(Object category) {
+    public static boolean upsell(String id, Object category) {
         if (!(category instanceof Enum) || !LokiSwitches.hidePromos()) return false;
+        if (BACKUP_STATUS.equals(id)) return false;
         switch (((Enum<?>) category).name()) {
             case "MONETIZATION":
             case "GTM":
@@ -31,6 +33,8 @@ public final class PhotosPromos {
                 return false;
         }
     }
+
+    private static final String BACKUP_STATUS = "ab_on_expandable_header";
 
     /** Hide AI: promos for Ask Photos, Gemini, Remix, photo-to-video, outfits and the other generative tools. */
     public static boolean ai(String id, Object surface) {

@@ -37,14 +37,16 @@ val photosHidePromosPatch = bytecodePatch(
         //    failed), tips and memories are.
         skipPromosWhen("promo category") { promo ->
             """
+                iget-object v1, v0, ${promo.idField}
                 iget-object v0, v0, ${promo.categoryField}
-                invoke-static { v0 }, Lapp/loki/extension/PhotosPromos;->upsell(Ljava/lang/Object;)Z
+                invoke-static { v1, v0 }, Lapp/loki/extension/PhotosPromos;->upsell(Ljava/lang/String;Ljava/lang/Object;)Z
                 move-result v0
             """
         }
 
         // 2. The account menu's storage card ("x GB of 15 GB used", "Get storage"): its model is never built,
-        //    which Photos already does while it has nothing to show. Settings > Backup's storage stays.
+        //    which Photos already does while it has nothing to show. "Unlimited storage" is no offer and stays, and so
+        //    does Settings > Backup's storage.
         val cardTitle = resourceId(ResourceType.STRING, "og_bento_storage_card_title").toInt()
         val cards = mutableListOf<Pair<String, String>>()
         classDefForEach { c ->
