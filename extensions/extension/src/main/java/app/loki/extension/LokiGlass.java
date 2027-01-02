@@ -279,6 +279,78 @@ public final class LokiGlass {
         if (surface.isAttachedToWindow()) bar.onViewAttachedToWindow(surface);
     }
 
+    // region Search bar
+
+    /**
+     * Google Photos' search bar is drawn by Compose, inside a view that is larger than the bar. The patch takes its
+     * solid fill away and tells where in that view the bar is; the glass is the view's background, at that place.
+     * Read when Photos builds the bar: with the switch off the bar is Photos' own.
+     */
+    public static long searchFill(Object view, long color) {
+        try {
+            if (!(view instanceof View) || !on(((View) view).getContext())) return color;
+            attach((View) view, null);
+            Bar bar = BARS.get(view);
+            bar.solid = (int) (color >>> 32);
+            if (bar.spot == null) bar.spot = new RectF();
+            return 0;
+        } catch (Throwable error) {
+            LokiLog.note("glass search bar: " + error);
+            return color;
+        }
+    }
+
+    /** A Kotlin function Photos calls with the bar's place whenever that changes. */
+    public static Object searchPlace(Object view) throws ClassNotFoundException {
+        Bar bar = view instanceof View ? BARS.get(view) : null;
+        if (bar != null && bar.placed != null) return bar.placed;
+        Class<?> function = Class.forName("kotlin.jvm.functions.Function1", false, LokiGlass.class.getClassLoader());
+        Object placed = java.lang.reflect.Proxy.newProxyInstance(LokiGlass.class.getClassLoader(), new Class<?>[]{function},
+                (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "equals":
+                            return proxy == args[0];
+                        case "hashCode":
+                            return System.identityHashCode(proxy);
+                        case "toString":
+                            return "loki-glass-place";
+                        default:
+                            if (bar != null) bar.place(bounds(args[0]));
+                            return null;
+                    }
+                });
+        if (bar != null) bar.placed = placed;
+        return placed;
+    }
+
+    private static RectF bounds(Object layout) {
+        Object box = box(layout);
+        return box == null ? null : new RectF(left(box), top(box), right(box), bottom(box));
+    }
+
+    // Filled in by the patch, each within its one register: Compose's "bounds in the view" of a layout, and its sides.
+    private static Object box(Object layout) {
+        return null;
+    }
+
+    private static float left(Object box) {
+        return 0;
+    }
+
+    private static float top(Object box) {
+        return 0;
+    }
+
+    private static float right(Object box) {
+        return 0;
+    }
+
+    private static float bottom(Object box) {
+        return 0;
+    }
+
+    // endregion
+
     private static final class Bar extends Drawable
             implements ViewTreeObserver.OnPreDrawListener, View.OnAttachStateChangeListener {
         private final View surface;
@@ -292,6 +364,11 @@ public final class LokiGlass {
         private final int[] theirs = new int[2];
         private Object node;
         private Object shader;
+        /** Where in the view the bar is, when it is not the whole view; empty until Compose has placed it. */
+        RectF spot;
+        /** The fill the app gave that bar, for when the glass is switched off while it is on screen. */
+        int solid;
+        Object placed;
         private Drawable original;
         private boolean active;
         private boolean shrunk;
@@ -329,6 +406,20 @@ public final class LokiGlass {
         private final ViewTreeObserver.OnScrollChangedListener moved = this::fresh;
         private final ViewTreeObserver.OnGlobalLayoutListener moved2 = this::fresh;
 
+        void place(RectF at) {
+            if (at == null || at.equals(spot)) return;
+            spot = at;
+            fresh();
+            surface.invalidate();
+        }
+
+        private Rect area() {
+            if (spot == null) return new Rect(0, 0, surface.getWidth(), surface.getHeight());
+            Rect area = new Rect();
+            spot.round(area);
+            return area;
+        }
+
         private void fresh() {
             freshUntil = android.os.SystemClock.uptimeMillis() + 700;
         }
@@ -342,6 +433,7 @@ public final class LokiGlass {
             for (int i = 0; i < SLIDERS.length; i++) now = now * 101 + value(context, i);
             now = now * 31 + System.identityHashCode(current);
             now = now * 31 + surface.getWidth() * 4096L + surface.getHeight();
+            if (spot != null) now = now * 31 + spot.hashCode();
             if (now != look || node == null) {
                 look = now;
                 fresh();
@@ -371,6 +463,14 @@ public final class LokiGlass {
             try {
                 Context context = surface.getContext();
                 boolean wanted = LokiGlass.on(context);
+                if (spot != null) {
+                    // This bar has no fill of its own any more, so the background stays and draws one when off.
+                    if (wanted != active) surface.invalidate();
+                    active = wanted;
+                    if (surface.getBackground() != this) surface.setBackground(this);
+                    if (wanted && surface.isShown() && !spot.isEmpty() && changed(context)) record();
+                    return true;
+                }
                 if (wanted != active) {
                     active = wanted;
                     if (wanted) {
@@ -913,18 +1013,21 @@ public final class LokiGlass {
         private void record() {
             if (Build.VERSION.SDK_INT < 31) return;
             Context context = surface.getContext();
-            int w = surface.getWidth();
-            int h = surface.getHeight();
+            Rect area = area();
+            int w = area.width();
+            int h = area.height();
             int margin = (int) (40 * dp);
             RenderNode target = (RenderNode) node;
             if (target == null) node = target = new RenderNode("loki-glass");
-            target.setPosition(-margin, -margin, w + margin, h + margin);
+            target.setPosition(area.left - margin, area.top - margin, area.right + margin, area.bottom + margin);
 
             List<View> path = new ArrayList<>();
             for (View v = surface; v != null; v = v.getParent() instanceof View ? (View) v.getParent() : null) {
                 path.add(0, v);
             }
             surface.getLocationInWindow(mine);
+            mine[0] += area.left;
+            mine[1] += area.top;
             Canvas canvas = target.beginRecording();
             try {
                 canvas.drawColor(night(context) ? 0xFF000000 : 0xFFFFFFFF);
@@ -989,7 +1092,14 @@ public final class LokiGlass {
         @Override
         public void draw(Canvas canvas) {
             Context context = surface.getContext();
-            Rect b = getBounds();
+            Rect b = spot == null ? getBounds() : area();
+            if (b.isEmpty()) return;
+            if (spot != null && !active) {
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(solid);
+                canvas.drawRoundRect(b.left, b.top, b.right, b.bottom, b.height() / 2f, b.height() / 2f, paint);
+                return;
+            }
             float r = radius(context, b.height());
             boolean night = night(context);
             clip.reset();
@@ -1031,6 +1141,10 @@ public final class LokiGlass {
 
         @Override
         public void getOutline(Outline outline) {
+            if (spot != null) {
+                outline.setEmpty();
+                return;
+            }
             Rect b = getBounds();
             outline.setRoundRect(b, radius(surface.getContext(), b.height()));
             outline.setAlpha(0.6f);

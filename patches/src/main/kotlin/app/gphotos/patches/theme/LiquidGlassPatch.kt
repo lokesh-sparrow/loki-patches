@@ -11,7 +11,7 @@ import app.morphe.patcher.patch.bytecodePatch
 @Suppress("unused")
 val photosLiquidGlassPatch = bytecodePatch(
     name = "Liquid Glass (Google Photos)",
-    description = "The bottom bar as glass that blurs and bends the photos behind it, shrinks on scroll, with sliders.",
+    description = "The bottom bar and the search bar as glass that blurs and bends the photos behind them, with sliders.",
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_GPHOTOS)
@@ -19,5 +19,6 @@ val photosLiquidGlassPatch = bytecodePatch(
     dependsOn(
         app.loki.patches.universal.menuPatch,
         app.loki.patches.universal.menuFlagPatch("app.loki.menu.liquidglass"),
+        glassSearchBarPatch,
     )
 }
