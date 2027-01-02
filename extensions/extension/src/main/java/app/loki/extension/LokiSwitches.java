@@ -74,9 +74,9 @@ public final class LokiSwitches {
         return hideAi() ? 1 : state;
     }
 
-    /** The account menu's storage card as Photos built it, or none while promos are hidden. */
+    /** The account menu's storage card as Photos built it ("Unlimited storage"), or none when it would sell storage. */
     public static Object storageCard(Object model) {
-        return hidePromos() ? null : model;
+        return hidePromos() && !PhotosStorage.unlimited() ? null : model;
     }
 
     // endregion

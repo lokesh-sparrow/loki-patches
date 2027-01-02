@@ -41,5 +41,5 @@ val storageAuditPatch = resourcePatch(
 ) {
     compatibleWith(COMPATIBILITY_GPHOTOS)
     category("Library tools")
-    dependsOn(menuPatch, menuFlagPatch("app.loki.menu.storageaudit"), photosAccountRowPatch, photosNamesPatch)
+    dependsOn(menuPatch, menuFlagPatch("app.loki.menu.storageaudit"), photosAccountRowPatch, photosNamesPatch, originalVideoPatch)
 }
