@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "3.14.0",
+  "version": "3.14.1",
   "patches": [
     {
       "name": "AMOLED black (Google Photos)",
@@ -2534,12 +2534,13 @@
     },
     {
       "name": "Liquid Glass (Google Photos)",
-      "description": "The bottom bar as glass that blurs and bends the photos behind it, shrinks on scroll, with sliders.",
+      "description": "The bottom bar and the search bar as glass that blurs and bends the photos behind them, with sliders.",
       "default": false,
       "category": "Appearance",
       "dependencies": [
         "BytecodePatch",
-        "ResourcePatch"
+        "ResourcePatch",
+        "BytecodePatch"
       ],
       "compatiblePackages": [
         {
@@ -3789,6 +3790,7 @@
       "dependencies": [
         "BytecodePatch",
         "ResourcePatch",
+        "BytecodePatch",
         "BytecodePatch",
         "BytecodePatch"
       ],

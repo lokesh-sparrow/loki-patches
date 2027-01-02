@@ -1,3 +1,11 @@
+## 3.14.1 (2027-01-02)
+
+### Fixes
+- **Google Photos:** Liquid Glass covers the search bar too.
+- **Google Photos:** Hide promos keeps the backup status and Unlimited storage, and Move to free storage works for videos that are not on the phone (#58).
+
+**96 patches for 14 apps.** Full list in the [README](https://github.com/lokesh-sparrow/loki-patches#apps).
+
 ## 3.14.0 (2027-01-01)
 
 ### New Features

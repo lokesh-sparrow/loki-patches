@@ -1,7 +1,7 @@
 {
-  "created_at": "2027-01-01T16:59:44",
-  "description": "## 3.14.0 (2027-01-01)\n\n### New Features\n- **Google Photos:** Editor tools adds Magic Eraser, Unblur, Touch Up and Move (about 300 MB, downloaded once) (#55).\n\n### Fixes\n- **ChatGPT:** Opens again with GmsCore support on (#62).\n- **Gboard:** The Open button in Morphe Manager works again.\n- **Google Photos:** Face selection, AI search setup, the profile picture and the storage text in the account menu.\n- Shorter diagnostic reports, and better support for MicroG 8.\n\n### Updated App Support\n- **ADM:** ADM 14.0.47 and 14.0.46 are supported, replacing 14.0.45.\n- **ChatGPT:** ChatGPT 1.2026.363 and 1.2026.356 are supported, replacing 1.2026.349.\n- **LinkedIn:** LinkedIn 4.1.1289 is supported, replacing 4.1.1283.\n\n**96 patches for 14 apps.** Full list in the [README](https://github.com/lokesh-sparrow/loki-patches#apps).",
-  "download_url": "https://github.com/lokesh-sparrow/loki-patches/releases/download/v3.14.0/patches-3.14.0.mpp",
+  "created_at": "2027-01-02T09:44:09",
+  "description": "## 3.14.1 (2027-01-02)\n\n### Fixes\n- **Google Photos:** Liquid Glass covers the search bar too.\n- **Google Photos:** Hide promos keeps the backup status and Unlimited storage, and Move to free storage works for videos that are not on the phone (#58).\n\n**96 patches for 14 apps.** Full list in the [README](https://github.com/lokesh-sparrow/loki-patches#apps).",
+  "download_url": "https://github.com/lokesh-sparrow/loki-patches/releases/download/v3.14.1/patches-3.14.1.mpp",
   "signature_download_url": "",
-  "version": "3.14.0"
+  "version": "3.14.1"
 }
