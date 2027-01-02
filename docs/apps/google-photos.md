@@ -21,6 +21,9 @@
 | 🙈 **Hide AI and promos** | Optional patches that hide AI buttons, storage upsells and promo banners. |
 | 🌑 **AMOLED black** | Optional pure black dark theme. |
 
+**Selected by default in Manager:** Backup doctor, Storage audit, Clean shares and Removable storage.
+Report actions still require user input, and SD card or USB backup stays off unless enabled in Loki settings.
+
 **Where Loki Patches lives:** the account menu - tap your avatar in the top right.
 
 ## What to expect
